@@ -1,44 +1,17 @@
 import os
 import time
-import vertexai
-from vertexai.language_models import TextEmbeddingModel
+from pymongo import MongoClient
 from pymongo import MongoClient
 from dotenv import load_dotenv
 
 # Import our scrapers and enrichers
-from fetch_movies import build_dataset, build_tintin_dataset
-from enrich import enrich_document
+from pipeline.fetch_movies import build_dataset, build_tintin_dataset
+from pipeline.enrich import enrich_document
 
 load_dotenv()
 
-# Initialize GCP & Vertex AI
-PROJECT_ID = os.getenv("GOOGLE_CLOUD_PROJECT", "scenemind-hackathon")
-REGION = os.getenv("GOOGLE_CLOUD_REGION", "us-central1")
-
-try:
-    vertexai.init(project=PROJECT_ID, location=REGION)
-except Exception as e:
-    print(f"Vertex AI initialization warning: {e}")
-
-# Stable Google Text Embedding Model
-embed_model = None
-
-def get_embed_model():
-    global embed_model
-    if embed_model is None:
-        embed_model = TextEmbeddingModel.from_pretrained("text-embedding-005")
-    return embed_model
-
-def get_embedding(text):
-    """Convert text block to 768-dim vector using Google's embedding model."""
-    try:
-        model = get_embed_model()
-        embeddings = model.get_embeddings([text])
-        return embeddings[0].values  # Returns a list of 768 floats
-    except Exception as e:
-        print(f"Embedding generation failed: {e}")
-        # Return standard 768-dimensional zeros vector as fallback to avoid crashing pipeline
-        return [0.0] * 768
+# Import our backend embedding utility which now uses Google AI Studio
+from backend.embeddings import get_embedding
 
 def build_embedding_text(doc):
     """

@@ -1,7 +1,7 @@
 import json
 import os
-import vertexai
-from vertexai.generative_models import GenerativeModel, GenerationConfig
+from google import genai
+from google.genai import types
 from dotenv import load_dotenv
 
 # Import backend modules
@@ -10,25 +10,11 @@ from backend.search import vector_search
 
 load_dotenv()
 
-# Initialize Google Cloud Vertex AI
-PROJECT_ID = os.getenv("GOOGLE_CLOUD_PROJECT", "scenemind-hackathon")
-REGION = os.getenv("GOOGLE_CLOUD_REGION", "us-central1")
+# Initialize Google AI Studio client
+api_key = os.getenv("GEMINI_API_KEY")
+client = genai.Client(api_key=api_key)
 
-try:
-    vertexai.init(project=PROJECT_ID, location=REGION)
-except Exception as e:
-    print(f"Vertex AI Agent initialization warning: {e}")
-
-# Stable reasoning model. gemini-1.5-pro is standard for deep narrative synthesis,
-# empathetic explanations, and complex structured output processing.
-REASONING_MODEL_NAME = "gemini-1.5-pro"
-reasoning_model = None
-
-def get_reasoning_model():
-    global reasoning_model
-    if reasoning_model is None:
-        reasoning_model = GenerativeModel(REASONING_MODEL_NAME)
-    return reasoning_model
+REASONING_MODEL_NAME = "gemini-3.5-flash"
 
 REASONING_PROMPT = """
 You are SceneMind, an emotionally intelligent cinema and storytelling expert.
@@ -54,22 +40,12 @@ Return ONLY the JSON array. Do not include markdown fences, introductory text, o
 """
 
 def semantic_search_with_reasoning(query: str, filter_type: str = "movie"):
-    """
-    1. Generate embedding vector of query.
-    2. Execute Atlas Vector Search.
-    3. Feed matches to Gemini to generate context-specific thematic explanation.
-    4. Return matches enriched with reasoning metadata.
-    """
-    # Generate vector
     query_vector = get_embedding(query)
-    
-    # Query database (gets top 6 items)
     raw_results = vector_search(query_vector, limit=6, filter_type=filter_type)
     
     if not raw_results:
         return []
         
-    # Build text representation of database matches for Gemini prompt
     results_list = []
     for r in raw_results:
         summary = (
@@ -82,43 +58,34 @@ def semantic_search_with_reasoning(query: str, filter_type: str = "movie"):
         results_list.append(summary)
         
     results_block = "\n---\n".join(results_list)
-    
-    # Run reasoning pipeline via Gemini 1.5 Pro
     prompt = REASONING_PROMPT.format(query=query, results_block=results_block)
     
-    config = GenerationConfig(
-        response_mime_type="application/json",
-        temperature=0.3
-    )
-    
     try:
-        model = get_reasoning_model()
-        response = model.generate_content(prompt, generation_config=config)
-        
-        # Load structured array directly
+        response = client.models.generate_content(
+            model=REASONING_MODEL_NAME,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                temperature=0.3
+            )
+        )
         explanations = json.loads(response.text.strip())
         
-        # Merge explanations back into database documents
         enriched_results = []
         for doc in raw_results:
-            # Match by exact title
             reason = next((e for e in explanations if e["title"].lower() == doc["title"].lower()), None)
-            
             if reason:
                 doc["reason"] = reason.get("explanation", "")
                 doc["reason_score"] = reason.get("match_score", 0.85)
             else:
-                # Fallback explanation if model failed to output a specific title matches
                 themes_str = ", ".join(doc.get("emotional_themes", [])[:3])
                 doc["reason"] = f"Matches the query's underlying vibes through its central themes of {themes_str} and a {doc.get('tone', 'immersive')} atmosphere."
                 doc["reason_score"] = 0.75
-                
             enriched_results.append(doc)
             
         return enriched_results
     except Exception as e:
         print(f"Reasoning layer failed: {e}. Returning raw search results.")
-        # Graceful fallback: return database documents with default descriptions
         for doc in raw_results:
             doc["reason"] = doc.get("overview", "")[:150] + "..."
             doc["reason_score"] = 0.8
@@ -142,15 +109,16 @@ Ensure the output is highly readable with clear section headings.
 """
 
 def compare_characters(char1: str, char2: str) -> str:
-    """Psychologically compare two fictional characters side-by-side."""
     prompt = CHARACTER_COMPARE_PROMPT.format(char1=char1, char2=char2)
     try:
-        model = get_reasoning_model()
-        response = model.generate_content(prompt)
+        response = client.models.generate_content(
+            model=REASONING_MODEL_NAME,
+            contents=prompt
+        )
         return response.text
     except Exception as e:
         print(f"Character comparison failed: {e}")
-        return f"Psychological analysis between '{char1}' and '{char2}' could not be completed at this time due to API service timeouts."
+        return f"Psychological analysis could not be completed at this time due to API service timeouts."
 
 TASTE_PROFILE_PROMPT = """
 You are a media psychologist. A user has provided a list of movies, shows, or characters they love:
@@ -172,21 +140,21 @@ Return ONLY valid JSON. Do not include markdown code fences or introductory text
 """
 
 def analyze_taste(titles: list) -> dict:
-    """Analyze a user's movie lists to compile their narrative taste profile."""
     if not titles:
         return {}
         
     titles_list = ", ".join(f"'{t}'" for t in titles)
     prompt = TASTE_PROFILE_PROMPT.format(titles_list=titles_list)
     
-    config = GenerationConfig(
-        response_mime_type="application/json",
-        temperature=0.3
-    )
-    
     try:
-        model = get_reasoning_model()
-        response = model.generate_content(prompt, generation_config=config)
+        response = client.models.generate_content(
+            model=REASONING_MODEL_NAME,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                temperature=0.3
+            )
+        )
         return json.loads(response.text.strip())
     except Exception as e:
         print(f"Taste profile generation failed: {e}")

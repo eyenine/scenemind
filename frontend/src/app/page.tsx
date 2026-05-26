@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 
 // API Base URL (adjust for production)
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 const EXAMPLE_PILLS = [
   "Slow moral decay",
@@ -235,7 +235,7 @@ export default function Home() {
               onClick={() => setActiveTab("search")}
               className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs md:text-sm font-medium transition-all ${
                 activeTab === "search"
-                  ? (activeTab === "tintin" ? "bg-stone-900 text-white" : "bg-gold-glow text-gold-primary border border-gold-primary/30")
+                  ? "bg-gold-glow text-gold-primary border border-gold-primary/30"
                   : (activeTab === "tintin" ? "text-stone-600 hover:bg-stone-200" : "text-stone-400 hover:text-white hover:bg-white/5")
               }`}
             >

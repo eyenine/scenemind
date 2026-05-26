@@ -1,41 +1,25 @@
 import os
-import vertexai
-from vertexai.language_models import TextEmbeddingModel
+from google import genai
 from dotenv import load_dotenv
 
 load_dotenv()
 
-# Initialize Google Cloud Vertex AI
-PROJECT_ID = os.getenv("GOOGLE_CLOUD_PROJECT", "scenemind-hackathon")
-REGION = os.getenv("GOOGLE_CLOUD_REGION", "us-central1")
+# Initialize Google AI Studio client
+api_key = os.getenv("GEMINI_API_KEY")
+client = genai.Client(api_key=api_key) if api_key else None
 
-try:
-    vertexai.init(project=PROJECT_ID, location=REGION)
-except Exception as e:
-    print(f"Vertex AI initialization warning in backend: {e}")
-
-_embed_model = None
-
-def get_embedding_model():
-    """Singleton pattern to cache and retrieve Google's text-embedding-005 model."""
-    global _embed_model
-    if _embed_model is None:
-        try:
-            _embed_model = TextEmbeddingModel.from_pretrained("text-embedding-005")
-        except Exception as e:
-            print(f"Failed to load TextEmbeddingModel: {e}")
-            raise e
-    return _embed_model
-
-def get_embedding(text: str) -> list:
-    """Generate 768-dimensional text embedding vector."""
-    if not text:
-        return [0.0] * 768
+def get_embedding(text: str) -> list[float]:
+    """Convert text block to 768-dim vector using Gemini embedding model."""
     try:
-        model = get_embedding_model()
-        embeddings = model.get_embeddings([text])
-        return embeddings[0].values
+        if not client:
+            raise Exception("GEMINI_API_KEY is not set.")
+            
+        response = client.models.embed_content(
+            model='gemini-embedding-2',
+            contents=text
+        )
+        return response.embeddings[0].values[:768]  # Returns a list of 768 floats
     except Exception as e:
-        print(f"Error generating query embedding in backend: {e}")
-        # Return fallback zero vector rather than crashing API
+        print(f"Embedding generation failed: {e}")
+        # Return standard 768-dimensional zeros vector as fallback
         return [0.0] * 768

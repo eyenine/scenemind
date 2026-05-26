@@ -1,0 +1,13 @@
+steps:
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'us-central1-docker.pkg.dev/scenemind-497505/scenemind/frontend:latest'
+      - '--build-arg'
+      - 'NEXT_PUBLIC_API_URL=https://scenemind-backend-970469590072.us-central1.run.app'
+      - '.'
+images:
+  - 'us-central1-docker.pkg.dev/scenemind-497505/scenemind/frontend:latest'
+options:
+  logging: CLOUD_LOGGING_ONLY

@@ -1,4 +1,4 @@
-google-cloud-aiplatform>=1.38.0
+google-genai>=1.0.0
 pymongo[srv]>=4.6.0
 motor>=3.3.0
 fastapi>=0.100.0
