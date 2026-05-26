@@ -14,7 +14,7 @@ load_dotenv()
 api_key = os.getenv("GEMINI_API_KEY")
 client = genai.Client(api_key=api_key)
 
-REASONING_MODEL_NAME = "gemini-3.5-flash"
+REASONING_MODEL_NAME = "gemini-2.0-flash"
 
 REASONING_PROMPT = """
 You are SceneMind, an emotionally intelligent cinema and storytelling expert.
@@ -32,7 +32,7 @@ You must return a valid JSON array matching this exact schema:
   {{
     "title": "Exact Title of the movie/album",
     "explanation": "1-2 sentences of emotional/psychological connection mapping",
-    "match_score": 0.0-1.0 (Estimate how accurately it matches their core emotional search context)
+    "match_score": 0.85
   }}
 ]
 

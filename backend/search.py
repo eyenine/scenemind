@@ -30,7 +30,7 @@ def vector_search(query_embedding, limit=8, filter_type="movie"):
     Parameters:
     - query_embedding: list of 768 floats (query vector).
     - limit: maximum matching documents to return.
-    - filter_type: 'movie', 'tintin', or 'all' / None (excludes filter).
+    - filter_type: 'movie', 'comic', or 'all' / None (excludes filter).
     """
     col = get_db_collection()
     
@@ -46,7 +46,7 @@ def vector_search(query_embedding, limit=8, filter_type="movie"):
     # Apply type filter if specified (e.g. searching ONLY movies or ONLY Tintin)
     # WARNING (Gotcha #1): Atlas Vector Search requires declaring the filter field ('type')
     # in the index configuration. If not declared, queries with filters will fail.
-    if filter_type in ["movie", "tintin"]:
+    if filter_type in ["movie", "comic"]:
         vector_search_stage["filter"] = {"type": {"$eq": filter_type}}
         
     pipeline = [
@@ -124,7 +124,7 @@ def vector_search(query_embedding, limit=8, filter_type="movie"):
             raw_results = list(col.aggregate(fallback_pipeline))
             
             # Filter in-memory
-            if filter_type in ["movie", "tintin"]:
+            if filter_type in ["movie", "comic"]:
                 filtered = [r for r in raw_results if r.get("type") == filter_type]
             else:
                 filtered = raw_results

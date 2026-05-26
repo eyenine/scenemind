@@ -1,130 +1,187 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import Image from "next/image";
-import { 
-  Search, 
-  Users, 
-  Compass, 
-  Sparkles, 
-  Film, 
-  BookOpen, 
-  Brain, 
-  HelpCircle, 
-  Plus, 
-  X, 
-  Loader2, 
-  ChevronRight, 
+import React, { useState, useEffect, useCallback, useRef } from "react";
+import {
+  Search,
+  Brain,
+  Sparkles,
+  Film,
+  BookOpen,
+  Plus,
+  X,
+  Loader2,
   AlertCircle,
-  ThumbsUp,
-  Award
+  Award,
+  BookMarked,
 } from "lucide-react";
 
-// API Base URL (adjust for production)
+// API Base URL
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
-const EXAMPLE_PILLS = [
+// ── Cinema Search ──────────────────────────────────────────────────────────
+const CINEMA_PILLS = [
   "Slow moral decay",
   "Institutional power & quiet resistance",
   "High stakes friendship under pressure",
   "Existential dread & cosmic isolation",
   "Bittersweet redemption arcs",
   "Machiavellian antiheroes",
-  "Hidden treasure & spy conspiracies"
 ];
 
-const WRITING_PLACEHOLDERS = [
+const CINEMA_PLACEHOLDERS = [
   "movies where the protagonist slowly loses their moral compass...",
   "episodes about quiet resistance against absolute power...",
   "films where intense friendship fractures under extreme pressure...",
-  "Tintin adventures with Cold War geopolitics and espionage...",
-  "stories about existential isolation in vast, empty spaces..."
+  "stories about existential isolation in vast, empty spaces...",
+  "narratives of bittersweet redemption and second chances...",
 ];
 
+// ── Comics & Manga Mood Compass ────────────────────────────────────────────
+const MOOD_CHIPS = {
+  emotion: [
+    { label: "Melancholy", emoji: "🌧" },
+    { label: "Euphoria", emoji: "✨" },
+    { label: "Rage", emoji: "🔥" },
+    { label: "Tenderness", emoji: "🌸" },
+    { label: "Existential Dread", emoji: "🌑" },
+    { label: "Wonder", emoji: "🌌" },
+    { label: "Nostalgia", emoji: "📼" },
+    { label: "Anxiety", emoji: "🌀" },
+    { label: "Quiet Grief", emoji: "🕯" },
+    { label: "Hopeful Longing", emoji: "🌅" },
+  ],
+  weather: [
+    { label: "Rainy Day", emoji: "🌧" },
+    { label: "Stormy Night", emoji: "⛈" },
+    { label: "Golden Autumn", emoji: "🍂" },
+    { label: "Winter Silence", emoji: "❄️" },
+    { label: "Blazing Summer", emoji: "☀️" },
+    { label: "Foggy Morning", emoji: "🌫" },
+    { label: "Quiet Dawn", emoji: "🌄" },
+    { label: "Spring Rain", emoji: "🌱" },
+  ],
+  vibe: [
+    { label: "Slow Burn", emoji: "🕯" },
+    { label: "Adrenaline Rush", emoji: "⚡" },
+    { label: "Cozy & Gentle", emoji: "☕" },
+    { label: "Surreal & Dreamlike", emoji: "🌀" },
+    { label: "Dark & Gritty", emoji: "🖤" },
+    { label: "Bittersweet", emoji: "🍋" },
+    { label: "Philosophical", emoji: "📖" },
+    { label: "Epic & Vast", emoji: "🏔" },
+  ],
+  genre: [
+    { label: "Shonen", emoji: "⚔️" },
+    { label: "Seinen", emoji: "🧠" },
+    { label: "Josei", emoji: "🌷" },
+    { label: "Shojo", emoji: "💫" },
+    { label: "Graphic Novel", emoji: "📚" },
+    { label: "Western Comic", emoji: "🦸" },
+    { label: "Manhwa", emoji: "🇰🇷" },
+    { label: "Webtoon", emoji: "📱" },
+  ],
+};
+
+const MOOD_SECTION_META: Record<string, { label: string; icon: string }> = {
+  emotion: { label: "Emotion", icon: "🎭" },
+  weather: { label: "Weather & Setting", icon: "🌤" },
+  vibe: { label: "Story Vibe", icon: "🧠" },
+  genre: { label: "Genre Lens", icon: "📚" },
+};
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+function ScoreBar({ score }: { score: number }) {
+  const pct = Math.round((score || 0.75) * 100);
+  return (
+    <span
+      className="text-xs font-semibold px-2 py-0.5 rounded-md"
+      style={{
+        background: "rgba(139,105,20,0.12)",
+        color: "var(--sepia)",
+        border: "1px solid rgba(139,105,20,0.2)",
+      }}
+    >
+      {pct}% Match
+    </span>
+  );
+}
+
+// ── Main Component ─────────────────────────────────────────────────────────
 export default function Home() {
-  // Navigation tabs
-  const [activeTab, setActiveTab] = useState<"search" | "compare" | "tintin" | "taste">("search");
-  
-  // Search Mode States
+  const [activeTab, setActiveTab] = useState<"search" | "compare" | "taste" | "comic">("search");
+
+  // Cinema Search
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState("");
-  
-  // Character Compare States
+
+  // Character Compare
   const [char1, setChar1] = useState("Walter White");
   const [char2, setChar2] = useState("Light Yagami");
   const [compareResult, setCompareResult] = useState("");
   const [isComparing, setIsComparing] = useState(false);
   const [compareError, setCompareError] = useState("");
-  
-  // Taste Profiler States
+
+  // Taste Profiler
   const [tasteInput, setTasteInput] = useState("");
-  const [lovedTitles, setLovedTitles] = useState<string[]>([
-    "Breaking Bad", 
-    "The Dark Knight", 
-    "Inception"
-  ]);
+  const [lovedTitles, setLovedTitles] = useState<string[]>(["Breaking Bad", "The Dark Knight", "Inception"]);
   const [tasteProfile, setTasteProfile] = useState<any>(null);
   const [isProfiling, setIsProfiling] = useState(false);
   const [profileError, setProfileError] = useState("");
-  
-  // Typewriter effect state
+
+  // Comics & Manga
+  const [comicQuery, setComicQuery] = useState("");
+  const [selectedMoods, setSelectedMoods] = useState<string[]>([]);
+  const [comicResults, setComicResults] = useState<any[]>([]);
+  const [isComicSearching, setIsComicSearching] = useState(false);
+  const [comicError, setComicError] = useState("");
+  const comicDebounceRef = useRef<any>(null);
+
+  // Typewriter effect
   const [placeholderText, setPlaceholderText] = useState("");
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [charIndex, setCharIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // Typewriter effect logic
   useEffect(() => {
-    const currentText = WRITING_PLACEHOLDERS[placeholderIndex];
+    const currentText = CINEMA_PLACEHOLDERS[placeholderIndex];
     let timer: any;
-
     if (isDeleting) {
       timer = setTimeout(() => {
         setPlaceholderText(currentText.substring(0, charIndex - 1));
-        setCharIndex(charIndex - 1);
+        setCharIndex((c) => c - 1);
       }, 30);
     } else {
       timer = setTimeout(() => {
         setPlaceholderText(currentText.substring(0, charIndex + 1));
-        setCharIndex(charIndex + 1);
+        setCharIndex((c) => c + 1);
       }, 70);
     }
-
     if (!isDeleting && charIndex === currentText.length) {
-      timer = setTimeout(() => setIsDeleting(true), 2500); // Wait before backspacing
+      timer = setTimeout(() => setIsDeleting(true), 2500);
     } else if (isDeleting && charIndex === 0) {
       setIsDeleting(false);
-      setPlaceholderIndex((placeholderIndex + 1) % WRITING_PLACEHOLDERS.length);
+      setPlaceholderIndex((i) => (i + 1) % CINEMA_PLACEHOLDERS.length);
     }
-
     return () => clearTimeout(timer);
   }, [charIndex, isDeleting, placeholderIndex]);
 
-  // --- Handlers ---
-  
-  const handleSearch = async (queryToSearch: string, mode: "movie" | "tintin") => {
-    if (!queryToSearch.trim()) return;
+  // ── Handlers ──────────────────────────────────────────────────────────────
+
+  const handleSearch = async (query: string) => {
+    if (!query.trim()) return;
     setIsSearching(true);
     setSearchError("");
     setSearchResults([]);
-    
     try {
-      const response = await fetch(`${API_URL}/search`, {
+      const res = await fetch(`${API_URL}/search`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          query: queryToSearch,
-          filter_type: mode
-        })
+        body: JSON.stringify({ query, filter_type: "movie" }),
       });
-      
-      if (!response.ok) {
-        throw new Error("The backend server is either offline or returning error codes.");
-      }
-      
-      const data = await response.json();
+      if (!res.ok) throw new Error("The backend server is offline or returning errors.");
+      const data = await res.json();
       setSearchResults(data.results || []);
     } catch (err: any) {
       setSearchError(err.message || "Failed to complete vector search.");
@@ -138,19 +195,14 @@ export default function Home() {
     setIsComparing(true);
     setCompareError("");
     setCompareResult("");
-    
     try {
-      const response = await fetch(`${API_URL}/characters/compare`, {
+      const res = await fetch(`${API_URL}/characters/compare`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ char1, char2 })
+        body: JSON.stringify({ char1, char2 }),
       });
-      
-      if (!response.ok) {
-        throw new Error("Unable to execute deep psychological analysis.");
-      }
-      
-      const data = await response.json();
+      if (!res.ok) throw new Error("Unable to execute deep psychological analysis.");
+      const data = await res.json();
       setCompareResult(data.analysis || "");
     } catch (err: any) {
       setCompareError(err.message || "Failed to complete comparison.");
@@ -175,19 +227,14 @@ export default function Home() {
     setIsProfiling(true);
     setProfileError("");
     setTasteProfile(null);
-    
     try {
-      const response = await fetch(`${API_URL}/taste`, {
+      const res = await fetch(`${API_URL}/taste`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ titles: lovedTitles })
+        body: JSON.stringify({ titles: lovedTitles }),
       });
-      
-      if (!response.ok) {
-        throw new Error("Unable to synthesize taste profile.");
-      }
-      
-      const data = await response.json();
+      if (!res.ok) throw new Error("Unable to synthesize taste profile.");
+      const data = await res.json();
       setTasteProfile(data.profile || null);
     } catch (err: any) {
       setProfileError(err.message || "Failed to build taste profile.");
@@ -196,316 +243,188 @@ export default function Home() {
     }
   };
 
-  const selectPill = (pillText: string) => {
-    setSearchQuery(pillText);
-    if (activeTab === "tintin") {
-      handleSearch(pillText, "tintin");
-    } else {
-      handleSearch(pillText, "movie");
+  const handleComicSearch = useCallback(async (query: string) => {
+    if (!query.trim()) return;
+    setIsComicSearching(true);
+    setComicError("");
+    setComicResults([]);
+    try {
+      const res = await fetch(`${API_URL}/comics/search`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query }),
+      });
+      if (!res.ok) throw new Error("The backend server is offline or returning errors.");
+      const data = await res.json();
+      setComicResults(data.results || []);
+    } catch (err: any) {
+      setComicError(err.message || "Failed to complete comic mood search.");
+    } finally {
+      setIsComicSearching(false);
     }
+  }, []);
+
+  const toggleMoodChip = (label: string) => {
+    setSelectedMoods((prev) => {
+      const next = prev.includes(label) ? prev.filter((m) => m !== label) : [...prev, label];
+      // Auto-search with debounce
+      if (comicDebounceRef.current) clearTimeout(comicDebounceRef.current);
+      if (next.length > 0) {
+        comicDebounceRef.current = setTimeout(() => {
+          handleComicSearch(next.join(", "));
+        }, 450);
+      }
+      return next;
+    });
   };
 
+  const composedComicQuery = selectedMoods.length > 0 ? selectedMoods.join(", ") : comicQuery;
+
+  const selectCinemaPill = (pill: string) => {
+    setSearchQuery(pill);
+    handleSearch(pill);
+  };
+
+  // ── Render ────────────────────────────────────────────────────────────────
   return (
-    <div className={`min-h-screen flex flex-col transition-colors duration-300 ${
-      activeTab === "tintin" ? "bg-amber-50 text-stone-900" : "bg-[#050508] text-gray-100"
-    }`}>
-      
-      {/* Header */}
-      <header className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors duration-300 ${
-        activeTab === "tintin" 
-          ? "bg-amber-100/80 border-stone-300" 
-          : "bg-[#050508]/80 border-stone-900"
-      }`}>
-        <div className="max-w-7xl mx-auto px-6 h-18 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Film className={`w-8 h-8 ${activeTab === "tintin" ? "text-stone-900" : "text-gold-primary animate-pulse"}`} />
+    <div className="min-h-screen flex flex-col" style={{ background: "var(--parchment)" }}>
+
+      {/* ── Header ──────────────────────────────────────────────────────── */}
+      <header className="site-header sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+          {/* Logo */}
+          <div className="flex items-center gap-3 flex-shrink-0">
+            <Film className="w-8 h-8" style={{ color: "var(--sepia)" }} />
             <div>
-              <h1 className={`text-2xl font-bold tracking-tight ${activeTab === "tintin" ? "font-serif text-stone-900" : "text-gold-primary text-glow-gold"}`}>
+              <h1
+                className="font-serif-display text-2xl font-bold tracking-wide"
+                style={{ color: "var(--espresso)", lineHeight: 1.1 }}
+              >
                 SceneMind
               </h1>
-              <p className={`text-xs ${activeTab === "tintin" ? "text-stone-600" : "text-stone-400"}`}>
-                Emotional Semantic Discovery Engine
+              <p className="text-xs" style={{ color: "var(--espresso-muted)" }}>
+                Emotional Semantic Discovery
               </p>
             </div>
           </div>
-          
-          {/* Navigation Tabs */}
-          <nav className="flex items-center gap-1 md:gap-2">
+
+          {/* Nav */}
+          <nav className="flex items-center gap-2 md:gap-3 flex-wrap justify-end">
             <button
               onClick={() => setActiveTab("search")}
-              className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs md:text-sm font-medium transition-all ${
-                activeTab === "search"
-                  ? "bg-gold-glow text-gold-primary border border-gold-primary/30"
-                  : (activeTab === "tintin" ? "text-stone-600 hover:bg-stone-200" : "text-stone-400 hover:text-white hover:bg-white/5")
-              }`}
+              className={`nav-link ${activeTab === "search" ? "active" : ""}`}
             >
-              <Search className="w-4 h-4" />
-              <span className="hidden sm:inline">Cinema Search</span>
+              <Search className="w-4 h-4 flex-shrink-0" />
+              <span className="hidden sm:inline">Cinema</span>
             </button>
-            
+
+            <button
+              onClick={() => setActiveTab("comic")}
+              className={`nav-link ${activeTab === "comic" ? "active" : ""}`}
+            >
+              <BookMarked className="w-4 h-4 flex-shrink-0" />
+              <span className="hidden sm:inline">Comics & Manga</span>
+            </button>
+
             <button
               onClick={() => setActiveTab("compare")}
-              className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs md:text-sm font-medium transition-all ${
-                activeTab === "compare"
-                  ? "bg-gold-glow text-gold-primary border border-gold-primary/30"
-                  : (activeTab === "tintin" ? "text-stone-600 hover:bg-stone-200" : "text-stone-400 hover:text-white hover:bg-white/5")
-              }`}
+              className={`nav-link ${activeTab === "compare" ? "active" : ""}`}
             >
-              <Brain className="w-4 h-4" />
-              <span className="hidden sm:inline">Character Psychology</span>
+              <Brain className="w-4 h-4 flex-shrink-0" />
+              <span className="hidden sm:inline">Psychology</span>
             </button>
 
             <button
               onClick={() => setActiveTab("taste")}
-              className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs md:text-sm font-medium transition-all ${
-                activeTab === "taste"
-                  ? "bg-gold-glow text-gold-primary border border-gold-primary/30"
-                  : (activeTab === "tintin" ? "text-stone-600 hover:bg-stone-200" : "text-stone-400 hover:text-white hover:bg-white/5")
-              }`}
+              className={`nav-link ${activeTab === "taste" ? "active" : ""}`}
             >
-              <Sparkles className="w-4 h-4" />
+              <Sparkles className="w-4 h-4 flex-shrink-0" />
               <span className="hidden sm:inline">Taste Profile</span>
-            </button>
-
-            <button
-              onClick={() => {
-                setActiveTab("tintin");
-                setSearchResults([]);
-              }}
-              className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs md:text-sm font-medium transition-all comic-tab ${
-                activeTab === "tintin"
-                  ? "bg-stone-900 text-amber-100 border border-stone-800"
-                  : "text-stone-400 hover:text-stone-900 hover:bg-amber-100"
-              }`}
-            >
-              <Compass className="w-4 h-4" />
-              <span>Tintin Explorer</span>
             </button>
           </nav>
         </div>
       </header>
 
-      {/* Main Body */}
+      {/* ── Main ────────────────────────────────────────────────────────── */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-6 py-12">
-        
-        {/* ========================================================
-            TAB 1: SEMANTIC SEARCH & TAB 3: TINTIN NOSTALGIA
-           ======================================================== */}
-        {(activeTab === "search" || activeTab === "tintin") && (
+
+        {/* ════════════════════════════════════════════════════════════════
+            TAB 1 — CINEMA SEMANTIC SEARCH
+            ════════════════════════════════════════════════════════════════ */}
+        {activeTab === "search" && (
           <div className="flex flex-col items-center">
-            
-            {/* Title / Description */}
-            <div className="text-center max-w-2xl mb-12">
-              <h2 className={`text-3xl md:text-4xl font-extrabold tracking-tight mb-4 ${
-                activeTab === "tintin" ? "font-serif text-stone-900" : "text-white"
-              }`}>
-                {activeTab === "tintin" ? "Adventure Explorer Mode" : "Narrative & Emotional Semantic Search"}
-              </h2>
-              <p className={`text-base leading-relaxed ${
-                activeTab === "tintin" ? "text-stone-700" : "text-stone-400"
-              }`}>
-                {activeTab === "tintin" 
-                  ? "Browse the classic 24 Tintin graphic albums from a geopolitical or thematic perspective. Powered by vector indexing of complex plots."
-                  : "Type how a story made you feel or describe a specific type of moral struggle. Our AI vector engine handles the rest."
-                }
-              </p>
+            {/* Hero */}
+            <div className="relative text-center max-w-2xl mb-12 w-full">
+              <div className="hero-glow" />
+              <div className="relative z-10">
+                <h2
+                  className="font-serif-display text-4xl md:text-5xl font-bold mb-5"
+                  style={{ color: "var(--espresso)", letterSpacing: "-0.01em", lineHeight: 1.15 }}
+                >
+                  Narrative & Emotional<br />Semantic Search
+                </h2>
+                <p
+                  className="text-sm md:text-base leading-7"
+                  style={{ color: "var(--espresso-muted)" }}
+                >
+                  Describe how a story made you feel, or the kind of moral struggle you want to explore.
+                  Our AI vector engine finds the films that match your inner world.
+                </p>
+              </div>
             </div>
 
-            {/* Glowing Search Box Container */}
+            {/* Search bar */}
             <div className="w-full max-w-3xl mb-8">
-              <form 
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleSearch(searchQuery, activeTab === "tintin" ? "tintin" : "movie");
-                }}
+              <form
+                onSubmit={(e) => { e.preventDefault(); handleSearch(searchQuery); }}
                 className="relative"
               >
+                <div className="absolute left-6 top-1/2 -translate-y-1/2 z-10">
+                  <Search className="w-5 h-5" style={{ color: "var(--espresso-muted)" }} />
+                </div>
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={placeholderText}
-                  className={`w-full h-16 pl-14 pr-32 rounded-full text-base font-medium outline-none transition-all ${
-                    activeTab === "tintin"
-                      ? "bg-white border-3 border-stone-900 text-stone-900 placeholder-stone-500 shadow-[4px_4px_0px_#1c1917]"
-                      : "bg-[#0c0c14] border border-stone-900 text-white placeholder-stone-600 focus:border-gold-primary glow-gold-strong"
-                  }`}
+                  className="search-input"
                 />
-                <div className="absolute left-6 top-1/2 -translate-y-1/2">
-                  <Search className={`w-6 h-6 ${activeTab === "tintin" ? "text-stone-900" : "text-stone-600"}`} />
-                </div>
-                <button
-                  type="submit"
-                  disabled={isSearching}
-                  className={`absolute right-3 top-1/2 -translate-y-1/2 h-11 px-6 rounded-full font-bold flex items-center justify-center gap-2 transition-all ${
-                    activeTab === "tintin"
-                      ? "bg-stone-900 text-amber-100 hover:bg-stone-800"
-                      : "bg-gold-primary text-background hover:bg-gold-secondary"
-                  }`}
-                >
-                  {isSearching ? <Loader2 className="w-5 h-5 animate-spin" /> : "Discovery"}
+                <button type="submit" disabled={isSearching} className="discovery-btn">
+                  {isSearching ? <Loader2 className="w-5 h-5 animate-spin" /> : "Discover"}
                 </button>
               </form>
             </div>
 
-            {/* Popular example queries pills */}
-            <div className="w-full max-w-3xl flex flex-wrap justify-center gap-2 mb-12">
-              <span className={`text-xs font-semibold self-center mr-1 ${
-                activeTab === "tintin" ? "text-stone-600" : "text-stone-500"
-              }`}>
-                Suggestions:
+            {/* Suggestion pills */}
+            <div className="w-full max-w-3xl flex flex-wrap justify-center gap-3 mb-12">
+              <span className="text-xs font-semibold self-center mr-1" style={{ color: "var(--espresso-muted)" }}>
+                Try:
               </span>
-              {EXAMPLE_PILLS.map((pill, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => selectPill(pill)}
-                  className={`text-xs px-3 py-1.5 rounded-full font-medium transition-all ${
-                    activeTab === "tintin"
-                      ? "bg-amber-100 border border-stone-300 text-stone-800 hover:bg-stone-200"
-                      : "bg-[#0d0d14]/60 border border-stone-900 text-stone-400 hover:text-white hover:border-gold-primary/30"
-                  }`}
-                >
+              {CINEMA_PILLS.map((pill, idx) => (
+                <button key={idx} onClick={() => selectCinemaPill(pill)} className="suggestion-chip">
                   {pill}
                 </button>
               ))}
             </div>
 
-            {/* Error Message */}
-            {searchError && (
-              <div className="w-full max-w-3xl flex items-center gap-3 p-4 rounded-xl mb-8 border border-red-900/30 bg-red-950/20 text-red-400">
-                <AlertCircle className="w-6 h-6 flex-shrink-0" />
-                <div>
-                  <p className="text-sm font-semibold">Discovery Interrupted</p>
-                  <p className="text-xs text-red-500 mt-1">{searchError}</p>
-                </div>
-              </div>
-            )}
+            {/* Error */}
+            {searchError && <ErrorBox message={searchError} title="Discovery Interrupted" />}
 
-            {/* Loaders */}
-            {isSearching && (
-              <div className="flex flex-col items-center gap-4 py-20">
-                <Loader2 className={`w-12 h-12 animate-spin ${activeTab === "tintin" ? "text-stone-950" : "text-gold-primary"}`} />
-                <p className={`text-sm ${activeTab === "tintin" ? "text-stone-700" : "text-gold-primary/80 animate-pulse text-glow-gold"}`}>
-                  Reasoning thematic pathways...
-                </p>
-              </div>
-            )}
+            {/* Loading */}
+            {isSearching && <LoadingSpinner label="Reasoning thematic pathways..." />}
 
-            {/* Vector results grid */}
+            {/* Results */}
             {!isSearching && searchResults.length > 0 && (
               <div className="w-full max-w-6xl">
-                <h3 className={`text-xl font-bold mb-6 ${
-                  activeTab === "tintin" ? "font-serif text-stone-900" : "text-stone-400"
-                }`}>
-                  Semantically Matched Narrative Results ({searchResults.length}):
+                <h3
+                  className="font-serif-display text-xl font-bold mb-6"
+                  style={{ color: "var(--espresso-mid)" }}
+                >
+                  Semantically Matched Results ({searchResults.length})
                 </h3>
-                
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {searchResults.map((result, index) => (
-                    <div 
-                      key={index} 
-                      className={`overflow-hidden transition-all flex flex-col md:flex-row ${
-                        activeTab === "tintin"
-                          ? "bg-white comic-panel"
-                          : "bg-card-bg border border-card-border rounded-2xl hover:border-gold-primary/30"
-                      }`}
-                    >
-                      {/* Poster image */}
-                      <div className={`relative h-64 md:h-auto w-full md:w-44 flex-shrink-0 ${
-                        activeTab === "tintin" ? "bg-amber-100 border-r-3 border-stone-900" : "bg-[#181824]"
-                      }`}>
-                        {result.poster_path ? (
-                          <img 
-                            src={`https://image.tmdb.org/t/p/w300${result.poster_path}`} 
-                            alt={result.title}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <div className={`w-full h-full flex flex-col justify-center items-center p-4 text-center ${
-                            activeTab === "tintin" ? "bg-amber-100" : "bg-gradient-to-br from-stone-950 to-[#12121b]"
-                          }`}>
-                            <BookOpen className={`w-8 h-8 mb-2 ${activeTab === "tintin" ? "text-stone-900" : "text-gold-primary"}`} />
-                            <span className={`text-xs font-bold leading-tight ${activeTab === "tintin" ? "text-stone-900" : "text-gold-primary"}`}>
-                              {result.title}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Content details */}
-                      <div className="p-6 flex flex-col justify-between flex-1">
-                        <div>
-                          {/* Heading block */}
-                          <div className="flex items-start justify-between gap-4 mb-2">
-                            <h4 className={`text-lg font-bold leading-snug ${
-                              activeTab === "tintin" ? "font-serif text-stone-900" : "text-white"
-                            }`}>
-                              {result.title}
-                            </h4>
-                            {result.release_year && (
-                              <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
-                                activeTab === "tintin" ? "bg-stone-200 text-stone-700" : "bg-white/5 text-stone-400"
-                              }`}>
-                                {result.release_year}
-                              </span>
-                            )}
-                          </div>
-
-                          {/* Ratings and Similarity scores */}
-                          <div className="flex items-center gap-3 mb-4">
-                            {result.vote_average > 0 && (
-                              <span className="text-xs font-bold text-amber-400 flex items-center gap-1">
-                                ★ {result.vote_average.toFixed(1)}
-                              </span>
-                            )}
-                            <span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${
-                              activeTab === "tintin" ? "bg-stone-200 text-stone-800" : "bg-gold-glow text-gold-primary"
-                            }`}>
-                              {((result.score || result.reason_score || 0.8) * 100).toFixed(0)}% Semantic Match
-                            </span>
-                          </div>
-
-                          {/* Reasoning block - The highlight! */}
-                          {result.reason && (
-                            <div className={`p-4 rounded-xl mb-4 text-xs italic ${
-                              activeTab === "tintin"
-                                ? "bg-stone-100 border border-stone-200 text-stone-800"
-                                : "bg-[#141420]/80 border border-gold-primary/10 text-gold-primary/90 leading-relaxed"
-                            }`}>
-                              <span className="font-semibold block not-italic text-[10px] uppercase tracking-wider text-stone-400 mb-1">
-                                Narrative Connection:
-                              </span>
-                              "{result.reason}"
-                            </div>
-                          )}
-
-                          {/* Plot excerpt */}
-                          <p className={`text-xs line-clamp-3 mb-4 ${
-                            activeTab === "tintin" ? "text-stone-700" : "text-stone-400"
-                          }`}>
-                            {result.wiki_plot || result.overview}
-                          </p>
-                        </div>
-
-                        {/* Theme pills */}
-                        {result.emotional_themes && result.emotional_themes.length > 0 && (
-                          <div className="flex flex-wrap gap-1.5 pt-2">
-                            {result.emotional_themes.slice(0, 3).map((tag: string, idx: number) => (
-                              <span 
-                                key={idx} 
-                                className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                                  activeTab === "tintin" 
-                                    ? "bg-amber-100 text-stone-700" 
-                                    : "bg-white/5 text-stone-400"
-                                }`}
-                              >
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </div>
+                  {searchResults.map((result, idx) => (
+                    <CinemaResultCard key={idx} result={result} />
                   ))}
                 </div>
               </div>
@@ -513,27 +432,160 @@ export default function Home() {
           </div>
         )}
 
-        {/* ========================================================
-            TAB 2: CHARACTER PSYCHOLOGICAL COMPONENT
-           ======================================================== */}
+        {/* ════════════════════════════════════════════════════════════════
+            TAB 2 — COMICS & MANGA MOOD SEARCH
+            ════════════════════════════════════════════════════════════════ */}
+        {activeTab === "comic" && (
+          <div className="flex flex-col items-center">
+            {/* Hero */}
+            <div className="relative text-center max-w-2xl mb-10 w-full">
+              <div className="hero-glow" />
+              <div className="relative z-10">
+                <h2
+                  className="font-serif-display text-4xl md:text-5xl font-bold mb-5"
+                  style={{ color: "var(--espresso)", letterSpacing: "-0.01em", lineHeight: 1.15 }}
+                >
+                  Comics & Manga<br />Mood Discovery
+                </h2>
+                <p
+                  className="text-sm md:text-base leading-7"
+                  style={{ color: "var(--espresso-muted)" }}
+                >
+                  Tell us how you feel, what weather surrounds you, or what kind of story calls to you.
+                  Select moods below or type freely — our AI finds the comic that fits your soul right now.
+                </p>
+              </div>
+            </div>
+
+            {/* Free-text search */}
+            <div className="w-full max-w-3xl mb-8">
+              <form
+                onSubmit={(e) => { e.preventDefault(); handleComicSearch(composedComicQuery); }}
+                className="relative"
+              >
+                <div className="absolute left-6 top-1/2 -translate-y-1/2 z-10">
+                  <BookOpen className="w-5 h-5" style={{ color: "var(--espresso-muted)" }} />
+                </div>
+                <input
+                  type="text"
+                  value={comicQuery}
+                  onChange={(e) => { setComicQuery(e.target.value); setSelectedMoods([]); }}
+                  placeholder="rainy evening melancholy with quiet wonder..."
+                  className="search-input"
+                />
+                <button type="submit" disabled={isComicSearching} className="discovery-btn">
+                  {isComicSearching ? <Loader2 className="w-5 h-5 animate-spin" /> : "Discover"}
+                </button>
+              </form>
+            </div>
+
+            {/* Mood Compass */}
+            <div className="w-full max-w-3xl mb-10">
+              <div
+                className="academia-card p-6"
+                style={{ borderRadius: "20px" }}
+              >
+                <p
+                  className="font-serif-display text-sm font-bold mb-5 text-center"
+                  style={{ color: "var(--espresso-muted)", letterSpacing: "0.05em" }}
+                >
+                  ✦ Mood Compass — select one or more ✦
+                </p>
+
+                {(Object.keys(MOOD_CHIPS) as Array<keyof typeof MOOD_CHIPS>).map((section) => (
+                  <div key={section} className="mood-compass-section">
+                    <p className="mood-section-label">
+                      <span>{MOOD_SECTION_META[section].icon}</span>
+                      {MOOD_SECTION_META[section].label}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {MOOD_CHIPS[section].map(({ label, emoji }) => (
+                        <button
+                          key={label}
+                          onClick={() => toggleMoodChip(label)}
+                          className={`mood-chip ${selectedMoods.includes(label) ? "selected" : ""}`}
+                        >
+                          {emoji} {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+
+                {selectedMoods.length > 0 && (
+                  <div className="mt-4 pt-4" style={{ borderTop: "1px solid var(--parchment-deep)" }}>
+                    <p className="text-xs" style={{ color: "var(--espresso-muted)" }}>
+                      <span className="font-semibold" style={{ color: "var(--sepia)" }}>Active mood query: </span>
+                      {selectedMoods.join(" · ")}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Error */}
+            {comicError && <ErrorBox message={comicError} title="Discovery Interrupted" />}
+
+            {/* Loading */}
+            {isComicSearching && <LoadingSpinner label="Matching your mood to the perfect story..." />}
+
+            {/* Results */}
+            {!isComicSearching && comicResults.length > 0 && (
+              <div className="w-full max-w-4xl">
+                <h3
+                  className="font-serif-display text-xl font-bold mb-6"
+                  style={{ color: "var(--espresso-mid)" }}
+                >
+                  Comics Matched to Your Mood ({comicResults.length})
+                </h3>
+                <div className="flex flex-col gap-5">
+                  {comicResults.map((result, idx) => (
+                    <ComicResultCard key={idx} result={result} />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Empty state */}
+            {!isComicSearching && comicResults.length === 0 && !comicError && (
+              <div className="text-center py-16 opacity-60">
+                <BookMarked className="w-16 h-16 mx-auto mb-4" style={{ color: "var(--sepia-light)" }} />
+                <p className="font-serif-display text-lg font-semibold" style={{ color: "var(--espresso-mid)" }}>
+                  Select a mood or type a feeling above
+                </p>
+                <p className="text-sm mt-2" style={{ color: "var(--espresso-muted)" }}>
+                  Our AI will find comics and manga that resonate with you right now.
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ════════════════════════════════════════════════════════════════
+            TAB 3 — CHARACTER PSYCHOLOGICAL COMPARE
+            ════════════════════════════════════════════════════════════════ */}
         {activeTab === "compare" && (
           <div className="flex flex-col items-center">
-            
-            {/* Title / Description */}
             <div className="text-center max-w-2xl mb-12">
-              <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white mb-4">
-                Psychoanalytic Character Compare
+              <h2
+                className="font-serif-display text-4xl md:text-5xl font-bold mb-5"
+                style={{ color: "var(--espresso)", letterSpacing: "-0.01em" }}
+              >
+                Psychoanalytic<br />Character Compare
               </h2>
-              <p className="text-base text-stone-400 leading-relaxed">
-                Compare two fictional characters side-by-side. Our narrative AI compiles worldview, moral framework, manipulate structures, and tragic downfalls.
+              <p className="text-sm md:text-base leading-7" style={{ color: "var(--espresso-muted)" }}>
+                Compare two fictional characters side-by-side. Our AI compiles worldview,
+                moral framework, manipulation structures, and tragic downfalls.
               </p>
             </div>
 
-            {/* Inputs Form */}
-            <div className="w-full max-w-3xl bg-[#0c0c14] border border-card-border p-8 rounded-3xl mb-10">
+            <div
+              className="academia-card w-full max-w-3xl p-8 mb-10"
+              style={{ borderRadius: "24px" }}
+            >
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-2">
+                  <label className="block text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "var(--espresso-muted)" }}>
                     Character A
                   </label>
                   <input
@@ -541,11 +593,11 @@ export default function Home() {
                     value={char1}
                     onChange={(e) => setChar1(e.target.value)}
                     placeholder="e.g. Walter White"
-                    className="w-full h-12 px-4 rounded-xl bg-background border border-stone-900 text-white outline-none focus:border-gold-primary"
+                    className="academia-input"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-2">
+                  <label className="block text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "var(--espresso-muted)" }}>
                     Character B
                   </label>
                   <input
@@ -553,59 +605,41 @@ export default function Home() {
                     value={char2}
                     onChange={(e) => setChar2(e.target.value)}
                     placeholder="e.g. Light Yagami"
-                    className="w-full h-12 px-4 rounded-xl bg-background border border-stone-900 text-white outline-none focus:border-gold-primary"
+                    className="academia-input"
                   />
                 </div>
               </div>
 
-              <button
-                onClick={handleCompare}
-                disabled={isComparing}
-                className="w-full h-12 rounded-xl bg-gold-primary text-background font-bold flex items-center justify-center gap-2 hover:bg-gold-secondary transition-all"
-              >
+              <button onClick={handleCompare} disabled={isComparing} className="academia-btn-primary">
                 {isComparing ? (
-                  <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    Assembling Psychoanalytic Chart...
-                  </>
+                  <><Loader2 className="w-5 h-5 animate-spin" /> Assembling Psychoanalytic Chart...</>
                 ) : (
-                  <>
-                    <Brain className="w-5 h-5" />
-                    Compare Worldview & Motivations
-                  </>
+                  <><Brain className="w-5 h-5" /> Compare Worldview &amp; Motivations</>
                 )}
               </button>
             </div>
 
-            {/* Error Message */}
-            {compareError && (
-              <div className="w-full max-w-3xl flex items-center gap-3 p-4 rounded-xl mb-8 border border-red-900/30 bg-red-950/20 text-red-400">
-                <AlertCircle className="w-6 h-6 flex-shrink-0" />
-                <p className="text-xs">{compareError}</p>
-              </div>
-            )}
-
-            {/* Results Display */}
-            {isComparing && (
-              <div className="flex flex-col items-center gap-4 py-20">
-                <Loader2 className="w-12 h-12 animate-spin text-gold-primary" />
-                <p className="text-sm text-gold-primary/80 animate-pulse text-glow-gold">
-                  Mapping mental systems and justifications...
-                </p>
-              </div>
-            )}
+            {compareError && <ErrorBox message={compareError} title="Analysis Interrupted" />}
+            {isComparing && <LoadingSpinner label="Mapping mental systems and justifications..." />}
 
             {!isComparing && compareResult && (
-              <div className="w-full max-w-3xl bg-[#0c0c14] border border-card-border p-8 rounded-3xl leading-relaxed">
-                <div className="flex items-center gap-3 mb-6 pb-4 border-b border-stone-900">
-                  <Award className="w-6 h-6 text-gold-primary" />
-                  <h3 className="text-xl font-bold text-white">
-                    Psychological Comparison: {char1} vs {char2}
+              <div
+                className="academia-card w-full max-w-3xl p-8"
+                style={{ borderRadius: "24px" }}
+              >
+                <div
+                  className="flex items-center gap-3 mb-6 pb-5"
+                  style={{ borderBottom: "1px solid var(--parchment-deep)" }}
+                >
+                  <Award className="w-6 h-6" style={{ color: "var(--sepia)" }} />
+                  <h3 className="font-serif-display text-xl font-bold" style={{ color: "var(--espresso)" }}>
+                    {char1} vs {char2}
                   </h3>
                 </div>
-                
-                {/* Formatted Text rendering */}
-                <div className="text-sm text-stone-300 whitespace-pre-wrap leading-relaxed space-y-4">
+                <div
+                  className="text-sm whitespace-pre-wrap leading-relaxed space-y-4"
+                  style={{ color: "var(--espresso-mid)" }}
+                >
                   {compareResult}
                 </div>
               </div>
@@ -613,169 +647,155 @@ export default function Home() {
           </div>
         )}
 
-        {/* ========================================================
-            TAB 4: NARRATIVE TASTE PROFILE GENERATOR
-           ======================================================== */}
+        {/* ════════════════════════════════════════════════════════════════
+            TAB 4 — NARRATIVE TASTE PROFILER
+            ════════════════════════════════════════════════════════════════ */}
         {activeTab === "taste" && (
           <div className="flex flex-col items-center">
-            
-            {/* Title / Description */}
             <div className="text-center max-w-2xl mb-12">
-              <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white mb-4">
-                Subconscious Taste Profiler
+              <h2
+                className="font-serif-display text-4xl md:text-5xl font-bold mb-5"
+                style={{ color: "var(--espresso)", letterSpacing: "-0.01em" }}
+              >
+                Subconscious<br />Taste Profiler
               </h2>
-              <p className="text-base text-stone-400 leading-relaxed">
-                Add titles of films, TV series, or characters you loved. SceneMind analyzes your list to compile a subconscious psychological media profile!
+              <p className="text-sm md:text-base leading-7" style={{ color: "var(--espresso-muted)" }}>
+                Add films, series, or titles you loved. SceneMind analyzes the hidden narrative
+                threads to compile your subconscious psychological media portrait.
               </p>
             </div>
 
-            {/* Inputs Box */}
-            <div className="w-full max-w-3xl bg-[#0c0c14] border border-card-border p-8 rounded-3xl mb-10">
+            <div
+              className="academia-card w-full max-w-3xl p-8 mb-10"
+              style={{ borderRadius: "24px" }}
+            >
               <div className="mb-6">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-2">
-                  Add Watched & Loved Titles
+                <label className="block text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "var(--espresso-muted)" }}>
+                  Add Watched &amp; Loved Titles
                 </label>
                 <div className="flex gap-3">
                   <input
                     type="text"
                     value={tasteInput}
                     onChange={(e) => setTasteInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        addLovedTitle();
-                      }
-                    }}
-                    placeholder="Type movie, anime, or series title..."
-                    className="flex-1 h-12 px-4 rounded-xl bg-background border border-stone-900 text-white outline-none focus:border-gold-primary"
+                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addLovedTitle(); } }}
+                    placeholder="Type a movie, anime, or series title..."
+                    className="academia-input flex-1"
                   />
                   <button
                     onClick={addLovedTitle}
-                    className="h-12 w-12 rounded-xl bg-stone-900 border border-stone-800 text-gold-primary hover:text-white flex items-center justify-center transition-all"
+                    style={{
+                      height: "48px",
+                      width: "48px",
+                      borderRadius: "12px",
+                      background: "var(--card-bg)",
+                      border: "1.5px solid var(--parchment-deep)",
+                      color: "var(--sepia)",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      transition: "background 0.15s",
+                    }}
                   >
-                    <Plus className="w-6 h-6" />
+                    <Plus className="w-5 h-5" />
                   </button>
                 </div>
               </div>
 
-              {/* Added Pills List */}
               <div className="flex flex-wrap gap-2 mb-8">
-                {lovedTitles.map((title, index) => (
-                  <span 
-                    key={index} 
-                    className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-gold-glow text-gold-primary border border-gold-primary/20"
+                {lovedTitles.map((title, idx) => (
+                  <span
+                    key={idx}
+                    className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full"
+                    style={{
+                      background: "rgba(139,105,20,0.1)",
+                      border: "1px solid rgba(139,105,20,0.22)",
+                      color: "var(--sepia)",
+                    }}
                   >
                     {title}
-                    <button 
-                      onClick={() => removeLovedTitle(index)}
-                      className="hover:text-red-400 transition-colors"
-                    >
+                    <button onClick={() => removeLovedTitle(idx)} style={{ color: "inherit", cursor: "pointer" }}>
                       <X className="w-3.5 h-3.5" />
                     </button>
                   </span>
                 ))}
                 {lovedTitles.length === 0 && (
-                  <span className="text-xs text-stone-600 italic">No titles added yet. Type above!</span>
+                  <span className="text-xs italic" style={{ color: "var(--espresso-muted)" }}>
+                    No titles added yet. Type above!
+                  </span>
                 )}
               </div>
 
               <button
                 onClick={generateTasteProfile}
                 disabled={isProfiling || lovedTitles.length === 0}
-                className="w-full h-12 rounded-xl bg-gold-primary text-background font-bold flex items-center justify-center gap-2 hover:bg-gold-secondary transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="academia-btn-primary"
               >
                 {isProfiling ? (
-                  <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    Decrypting Subconscious Taste...
-                  </>
+                  <><Loader2 className="w-5 h-5 animate-spin" /> Decrypting Subconscious Taste...</>
                 ) : (
-                  <>
-                    <Sparkles className="w-5 h-5" />
-                    Generate Subconscious Taste Portrait
-                  </>
+                  <><Sparkles className="w-5 h-5" /> Generate My Taste Portrait</>
                 )}
               </button>
             </div>
 
-            {/* Error Message */}
-            {profileError && (
-              <div className="w-full max-w-3xl flex items-center gap-3 p-4 rounded-xl mb-8 border border-red-900/30 bg-red-950/20 text-red-400">
-                <AlertCircle className="w-6 h-6 flex-shrink-0" />
-                <p className="text-xs">{profileError}</p>
-              </div>
-            )}
-
-            {/* Results Display */}
-            {isProfiling && (
-              <div className="flex flex-col items-center gap-4 py-20">
-                <Loader2 className="w-12 h-12 animate-spin text-gold-primary" />
-                <p className="text-sm text-gold-primary/80 animate-pulse text-glow-gold">
-                  Mapping recurring motifs and psychological mirrors...
-                </p>
-              </div>
-            )}
+            {profileError && <ErrorBox message={profileError} title="Analysis Interrupted" />}
+            {isProfiling && <LoadingSpinner label="Mapping recurring motifs and psychological mirrors..." />}
 
             {!isProfiling && tasteProfile && (
-              <div className="w-full max-w-3xl bg-[#0c0c14] border border-card-border p-8 rounded-3xl">
-                <div className="flex items-center gap-3 mb-8 pb-4 border-b border-stone-900">
-                  <Award className="w-6 h-6 text-gold-primary" />
-                  <h3 className="text-xl font-bold text-white">Your Media Taste Portrait</h3>
+              <div
+                className="academia-card w-full max-w-3xl p-8"
+                style={{ borderRadius: "24px" }}
+              >
+                <div
+                  className="flex items-center gap-3 mb-8 pb-5"
+                  style={{ borderBottom: "1px solid var(--parchment-deep)" }}
+                >
+                  <Award className="w-6 h-6" style={{ color: "var(--sepia)" }} />
+                  <h3 className="font-serif-display text-xl font-bold" style={{ color: "var(--espresso)" }}>
+                    Your Media Taste Portrait
+                  </h3>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-                  <div className="space-y-4">
+                  <div className="space-y-5">
                     <div>
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">
-                        Core Thematic Preferences
-                      </h4>
+                      <h4 className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "var(--espresso-muted)" }}>Core Thematic Preferences</h4>
                       <div className="flex flex-wrap gap-1.5">
-                        {tasteProfile.core_themes && tasteProfile.core_themes.map((t: string, idx: number) => (
-                          <span key={idx} className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/5 text-stone-300">
-                            {t}
-                          </span>
+                        {tasteProfile.core_themes?.map((t: string, idx: number) => (
+                          <span key={idx} className="emotion-tag">{t}</span>
                         ))}
                       </div>
                     </div>
-
                     <div>
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">
-                        Preferred Narrative Pacing
-                      </h4>
-                      <p className="text-sm font-semibold text-gold-primary">
-                        {tasteProfile.narrative_style}
-                      </p>
+                      <h4 className="text-xs font-bold uppercase tracking-wider mb-1" style={{ color: "var(--espresso-muted)" }}>Preferred Narrative Pacing</h4>
+                      <p className="text-sm font-semibold font-serif-display" style={{ color: "var(--sepia)" }}>{tasteProfile.narrative_style}</p>
                     </div>
                   </div>
-
-                  <div className="space-y-4">
+                  <div className="space-y-5">
                     <div>
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">
-                        Preferred Protagonist Types
-                      </h4>
-                      <p className="text-sm font-semibold text-white">
-                        {tasteProfile.character_preference || tasteProfile.protagonist_preference}
-                      </p>
+                      <h4 className="text-xs font-bold uppercase tracking-wider mb-1" style={{ color: "var(--espresso-muted)" }}>Preferred Protagonist Types</h4>
+                      <p className="text-sm font-semibold" style={{ color: "var(--espresso)" }}>{tasteProfile.character_preference || tasteProfile.protagonist_preference}</p>
                     </div>
-
                     <div>
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">
-                        Preferred Atmosphere & Tone
-                      </h4>
-                      <p className="text-sm font-semibold text-stone-300">
-                        {tasteProfile.preferred_tone}
-                      </p>
+                      <h4 className="text-xs font-bold uppercase tracking-wider mb-1" style={{ color: "var(--espresso-muted)" }}>Preferred Atmosphere &amp; Tone</h4>
+                      <p className="text-sm font-semibold" style={{ color: "var(--espresso-mid)" }}>{tasteProfile.preferred_tone}</p>
                     </div>
                   </div>
                 </div>
 
-                {/* Subconscious Insight Block */}
-                <div className="p-6 rounded-2xl bg-gold-glow border border-gold-primary/10">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-gold-primary mb-2 flex items-center gap-1.5">
-                    <Brain className="w-4 h-4" />
-                    Subconscious Narrative Desire
+                <div
+                  className="p-6 rounded-2xl"
+                  style={{ background: "rgba(139,105,20,0.07)", border: "1px solid rgba(139,105,20,0.14)" }}
+                >
+                  <h4
+                    className="text-xs font-bold uppercase tracking-wider mb-3 flex items-center gap-2"
+                    style={{ color: "var(--sepia)" }}
+                  >
+                    <Brain className="w-4 h-4" /> Subconscious Narrative Desire
                   </h4>
-                  <p className="text-sm text-stone-300 italic leading-relaxed">
+                  <p className="text-sm italic leading-relaxed" style={{ color: "var(--espresso-mid)" }}>
                     "{tasteProfile.psychological_insight || tasteProfile.insight}"
                   </p>
                 </div>
@@ -785,14 +805,186 @@ export default function Home() {
         )}
       </main>
 
-      {/* Footer */}
-      <footer className={`py-8 text-center text-xs border-t transition-colors duration-300 ${
-        activeTab === "tintin" 
-          ? "bg-amber-100/50 border-stone-200 text-stone-600" 
-          : "bg-[#050508]/40 border-stone-900 text-stone-600"
-      }`}>
-        <p>© 2026 SceneMind Discovery. All Rights Reserved. Built for the Google Cloud Rapid Agent Hackathon.</p>
+      {/* ── Footer ────────────────────────────────────────────────────── */}
+      <footer
+        className="py-8 text-center text-xs"
+        style={{
+          background: "var(--parchment-dark)",
+          borderTop: "1px solid var(--parchment-deep)",
+          color: "var(--espresso-muted)",
+        }}
+      >
+        <p>© 2026 SceneMind Discovery. Built for the Google Cloud Rapid Agent Hackathon.</p>
       </footer>
+    </div>
+  );
+}
+
+// ── Sub-components ─────────────────────────────────────────────────────────
+
+function ErrorBox({ message, title }: { message: string; title: string }) {
+  return (
+    <div
+      className="w-full max-w-3xl flex items-center gap-3 p-4 rounded-xl mb-8"
+      style={{
+        border: "1px solid rgba(180,60,40,0.25)",
+        background: "rgba(180,60,40,0.06)",
+        color: "#9b2c2c",
+      }}
+    >
+      <AlertCircle className="w-6 h-6 flex-shrink-0" />
+      <div>
+        <p className="text-sm font-semibold">{title}</p>
+        <p className="text-xs mt-1" style={{ opacity: 0.8 }}>{message}</p>
+      </div>
+    </div>
+  );
+}
+
+function LoadingSpinner({ label }: { label: string }) {
+  return (
+    <div className="flex flex-col items-center gap-4 py-20">
+      <Loader2 className="w-12 h-12 animate-spin" style={{ color: "var(--sepia)" }} />
+      <p
+        className="text-sm font-serif-display animate-pulse"
+        style={{ color: "var(--sepia)", opacity: 0.8 }}
+      >
+        {label}
+      </p>
+    </div>
+  );
+}
+
+function CinemaResultCard({ result }: { result: any }) {
+  return (
+    <div className="academia-card flex flex-col md:flex-row overflow-hidden">
+      {/* Poster */}
+      <div
+        className="relative h-64 md:h-auto w-full md:w-44 flex-shrink-0"
+        style={{ background: "var(--parchment-dark)" }}
+      >
+        {result.poster_path ? (
+          <img
+            src={`https://image.tmdb.org/t/p/w300${result.poster_path}`}
+            alt={result.title}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <div
+            className="w-full h-full flex flex-col justify-center items-center p-4 text-center"
+            style={{ background: "linear-gradient(160deg, var(--parchment-dark) 0%, var(--parchment-deep) 100%)" }}
+          >
+            <Film className="w-8 h-8 mb-2" style={{ color: "var(--sepia-light)" }} />
+            <span className="text-xs font-bold leading-tight" style={{ color: "var(--espresso-mid)" }}>
+              {result.title}
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* Content */}
+      <div className="p-6 flex flex-col justify-between flex-1">
+        <div>
+          <div className="flex items-start justify-between gap-4 mb-2">
+            <h4 className="font-serif-display text-lg font-bold leading-snug" style={{ color: "var(--espresso)" }}>
+              {result.title}
+            </h4>
+            {result.release_year && (
+              <span
+                className="text-xs font-semibold px-2 py-0.5 rounded-full flex-shrink-0"
+                style={{ background: "var(--parchment-deep)", color: "var(--espresso-muted)" }}
+              >
+                {result.release_year}
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-3 mb-4">
+            {result.vote_average > 0 && (
+              <span className="text-xs font-bold" style={{ color: "#b45309" }}>
+                ★ {result.vote_average.toFixed(1)}
+              </span>
+            )}
+            <ScoreBar score={result.score || result.reason_score} />
+          </div>
+
+          {result.reason && (
+            <div className="reason-block">
+              <span className="reason-block-label">Narrative Connection</span>
+              "{result.reason}"
+            </div>
+          )}
+
+          <p className="text-xs line-clamp-3 mb-4" style={{ color: "var(--espresso-muted)", lineHeight: 1.6 }}>
+            {result.wiki_plot || result.overview}
+          </p>
+        </div>
+
+        {result.emotional_themes?.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 pt-2">
+            {result.emotional_themes.slice(0, 3).map((tag: string, idx: number) => (
+              <span key={idx} className="emotion-tag">{tag}</span>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ComicResultCard({ result }: { result: any }) {
+  return (
+    <div className="academia-card comic-result-card">
+      {/* Cover */}
+      <div className="comic-cover">
+        {result.poster_path ? (
+          <img
+            src={result.poster_path.startsWith("http") ? result.poster_path : `https://image.tmdb.org/t/p/w300${result.poster_path}`}
+            alt={result.title}
+          />
+        ) : (
+          <div className="comic-cover-placeholder">
+            <BookOpen className="w-8 h-8" style={{ color: "var(--sepia-light)" }} />
+            <span className="text-xs font-bold text-center leading-tight" style={{ color: "var(--espresso-mid)" }}>
+              {result.title}
+            </span>
+          </div>
+        )}
+        <span className="comic-genre-badge">
+          {result.type === "comic" ? "Comic" : "Manga"}
+        </span>
+      </div>
+
+      {/* Info */}
+      <div className="comic-info">
+        <div>
+          <div className="flex items-start justify-between gap-3 mb-1">
+            <h4 className="font-serif-display text-base font-bold leading-snug" style={{ color: "var(--espresso)" }}>
+              {result.title}
+            </h4>
+            {result.release_year && (
+              <span
+                className="text-xs font-semibold px-2 py-0.5 rounded-full flex-shrink-0"
+                style={{ background: "var(--parchment-deep)", color: "var(--espresso-muted)" }}
+              >
+                {result.release_year}
+              </span>
+            )}
+          </div>
+          <ScoreBar score={result.score || result.reason_score} />
+          {result.reason && (
+            <div className="mood-match-reason mt-2">"{result.reason}"</div>
+          )}
+        </div>
+
+        {result.emotional_themes?.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 pt-1">
+            {result.emotional_themes.slice(0, 4).map((tag: string, idx: number) => (
+              <span key={idx} className="emotion-tag">{tag}</span>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
