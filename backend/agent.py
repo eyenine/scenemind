@@ -3,6 +3,7 @@ import os
 from google import genai
 from google.genai import types
 from dotenv import load_dotenv
+from tenacity import retry, stop_after_attempt, wait_random_exponential
 
 # Import backend modules
 from backend.embeddings import get_embedding
@@ -39,6 +40,19 @@ You must return a valid JSON array matching this exact schema:
 Return ONLY the JSON array. Do not include markdown fences, introductory text, or concluding notes.
 """
 
+@retry(wait=wait_random_exponential(min=1, max=20), stop=stop_after_attempt(4))
+def _call_movie_reasoning(prompt: str) -> dict:
+    """Make Gemini reasoning call with automatic retry."""
+    response = client.models.generate_content(
+        model=REASONING_MODEL_NAME,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            temperature=0.3
+        )
+    )
+    return json.loads(response.text.strip())
+
 def semantic_search_with_reasoning(query: str, filter_type: str = "movie"):
     query_vector = get_embedding(query)
     raw_results = vector_search(query_vector, limit=6, filter_type=filter_type)
@@ -61,15 +75,7 @@ def semantic_search_with_reasoning(query: str, filter_type: str = "movie"):
     prompt = REASONING_PROMPT.format(query=query, results_block=results_block)
     
     try:
-        response = client.models.generate_content(
-            model=REASONING_MODEL_NAME,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                temperature=0.3
-            )
-        )
-        explanations = json.loads(response.text.strip())
+        explanations = _call_movie_reasoning(prompt)
         
         enriched_results = []
         for doc in raw_results:
@@ -85,7 +91,7 @@ def semantic_search_with_reasoning(query: str, filter_type: str = "movie"):
             
         return enriched_results
     except Exception as e:
-        print(f"Reasoning layer failed: {e}. Returning raw search results.")
+        print(f"Reasoning layer failed after retries: {e}. Returning raw search results.")
         for doc in raw_results:
             doc["reason"] = doc.get("overview", "")[:150] + "..."
             doc["reason_score"] = 0.8
@@ -108,16 +114,21 @@ Use precise psychological terms (e.g., Machiavellianism, cognitive dissonance, p
 Ensure the output is highly readable with clear section headings.
 """
 
+@retry(wait=wait_random_exponential(min=1, max=20), stop=stop_after_attempt(4))
+def _call_character_compare(prompt: str) -> str:
+    """Make Gemini character comparison call with automatic retry."""
+    response = client.models.generate_content(
+        model=REASONING_MODEL_NAME,
+        contents=prompt
+    )
+    return response.text
+
 def compare_characters(char1: str, char2: str) -> str:
     prompt = CHARACTER_COMPARE_PROMPT.format(char1=char1, char2=char2)
     try:
-        response = client.models.generate_content(
-            model=REASONING_MODEL_NAME,
-            contents=prompt
-        )
-        return response.text
+        return _call_character_compare(prompt)
     except Exception as e:
-        print(f"Character comparison failed: {e}")
+        print(f"Character comparison failed after retries: {e}")
         return f"Psychological analysis could not be completed at this time due to API service timeouts."
 
 TASTE_PROFILE_PROMPT = """
@@ -139,6 +150,19 @@ You must return a valid JSON object matching this schema precisely:
 Return ONLY valid JSON. Do not include markdown code fences or introductory text.
 """
 
+@retry(wait=wait_random_exponential(min=1, max=20), stop=stop_after_attempt(4))
+def _call_taste_analysis(prompt: str) -> dict:
+    """Make Gemini taste analysis call with automatic retry."""
+    response = client.models.generate_content(
+        model=REASONING_MODEL_NAME,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            temperature=0.3
+        )
+    )
+    return json.loads(response.text.strip())
+
 def analyze_taste(titles: list) -> dict:
     if not titles:
         return {}
@@ -147,17 +171,9 @@ def analyze_taste(titles: list) -> dict:
     prompt = TASTE_PROFILE_PROMPT.format(titles_list=titles_list)
     
     try:
-        response = client.models.generate_content(
-            model=REASONING_MODEL_NAME,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                temperature=0.3
-            )
-        )
-        return json.loads(response.text.strip())
+        return _call_taste_analysis(prompt)
     except Exception as e:
-        print(f"Taste profile generation failed: {e}")
+        print(f"Taste profile generation failed after retries: {e}")
         return {
             "core_themes": ["complex character studies", "moral ambiguities"],
             "preferred_tone": "immersive and thought-provoking",

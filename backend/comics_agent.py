@@ -3,6 +3,7 @@ import os
 from google import genai
 from google.genai import types
 from dotenv import load_dotenv
+from tenacity import retry, stop_after_attempt, wait_random_exponential
 
 from backend.embeddings import get_embedding
 from backend.search import vector_search
@@ -63,6 +64,19 @@ Return ONLY the JSON array. Do not include markdown fences, introductory text, o
 """
 
 
+@retry(wait=wait_random_exponential(min=1, max=20), stop=stop_after_attempt(4))
+def _call_expand_mood_query(prompt: str) -> str:
+    """Make Gemini call with automatic retry."""
+    response = client.models.generate_content(
+        model=COMIC_MODEL_NAME,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            temperature=0.6,
+            max_output_tokens=300
+        )
+    )
+    return response.text.strip()
+
 def expand_mood_query(raw_query: str) -> str:
     """
     Expands a short mood/emotion/weather query into a rich semantic paragraph
@@ -70,21 +84,26 @@ def expand_mood_query(raw_query: str) -> str:
     """
     prompt = MOOD_EXPANSION_PROMPT.format(raw_query=raw_query)
     try:
-        response = client.models.generate_content(
-            model=COMIC_MODEL_NAME,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                temperature=0.6,
-                max_output_tokens=300
-            )
-        )
-        expanded = response.text.strip()
+        expanded = _call_expand_mood_query(prompt)
         print(f"[comics_agent] Expanded '{raw_query}' → '{expanded[:80]}...'")
         return expanded
     except Exception as e:
-        print(f"[comics_agent] Mood expansion failed: {e}. Using raw query.")
+        print(f"[comics_agent] Mood expansion failed after retries: {e}. Using raw query.")
         return raw_query
 
+
+@retry(wait=wait_random_exponential(min=1, max=20), stop=stop_after_attempt(4))
+def _call_comic_reasoning(prompt: str) -> dict:
+    """Make Gemini reasoning call with automatic retry."""
+    response = client.models.generate_content(
+        model=COMIC_MODEL_NAME,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            temperature=0.5
+        )
+    )
+    return json.loads(response.text.strip())
 
 def comic_search_with_reasoning(query: str) -> list:
     """
@@ -127,15 +146,7 @@ def comic_search_with_reasoning(query: str) -> list:
 
     # Step 5: Reasoning layer
     try:
-        response = client.models.generate_content(
-            model=COMIC_MODEL_NAME,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                temperature=0.5
-            )
-        )
-        explanations = json.loads(response.text.strip())
+        explanations = _call_comic_reasoning(prompt)
 
         enriched_results = []
         for doc in raw_results:
@@ -160,7 +171,7 @@ def comic_search_with_reasoning(query: str) -> list:
         return enriched_results
 
     except Exception as e:
-        print(f"[comics_agent] Reasoning layer failed: {e}. Returning raw results.")
+        print(f"[comics_agent] Reasoning layer failed after retries: {e}. Returning raw results.")
         for doc in raw_results:
             themes_str = ", ".join(doc.get("emotional_themes", [])[:3])
             doc["reason"] = f"Matches through themes of {themes_str}."
