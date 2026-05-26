@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+:root {
+  --background: #050508;
+  --foreground: #f3f4f6;
+  --gold-primary: #dfb15b;
+  --gold-secondary: #c99b45;
+  --gold-glow: rgba(223, 177, 91, 0.12);
+  --gold-glow-strong: rgba(223, 177, 91, 0.35);
+  --card-bg: #0d0d14;
+  --card-border: rgba(223, 177, 91, 0.08);
+  --glass-bg: rgba(13, 13, 20, 0.75);
+  --glass-border: rgba(223, 177, 91, 0.15);
+  --sidebar-width: 240px;
+}
+
+@theme {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-gold-primary: var(--gold-primary);
+  --color-gold-secondary: var(--gold-secondary);
+  --color-card-bg: var(--card-bg);
+  --color-card-border: var(--card-border);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  overflow-x: hidden;
+}
+
+/* Custom glowing effects */
+.glow-gold {
+  box-shadow: 0 0 20px var(--gold-glow);
+}
+
+.glow-gold-strong:focus {
+  box-shadow: 0 0 25px var(--gold-glow-strong);
+  border-color: var(--gold-primary);
+}
+
+.text-glow-gold {
+  text-shadow: 0 0 8px rgba(223, 177, 91, 0.4);
+}
+
+/* Glassmorphism utility */
+.glassmorphism {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050508;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1b1b26;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gold-primary);
+}
+
+/* Subtle Shimmer Animation */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.shimmer-loader {
+  background: linear-gradient(90deg, #0d0d14 25%, #181822 50%, #0d0d14 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite;
+}
+
+/* Comic / Vintage Paper effect for Tintin Mode */
+.comic-panel {
+  border: 3px solid #1c1917;
+  box-shadow: 5px 5px 0px #1c1917;
+  transition: all 0.2s ease-in-out;
+}
+
+.comic-panel:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0px #1c1917;
+}
+
+.comic-balloon {
+  position: relative;
+  background: #fef08a;
+  border: 2px solid #1c1917;
+  border-radius: 12px;
+  color: #1c1917;
+}
+
+.comic-balloon::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 30px;
+  border-width: 10px 10px 0;
+  border-style: solid;
+  border-color: #fef08a transparent;
+  display: block;
+  width: 0;
+}
+
+.comic-balloon::before {
+  content: '';
+  position: absolute;
+  bottom: -13px;
+  left: 29px;
+  border-width: 11px 11px 0;
+  border-style: solid;
+  border-color: #1c1917 transparent;
+  display: block;
+  width: 0;
+}
