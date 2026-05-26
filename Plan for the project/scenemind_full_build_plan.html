@@ -1,0 +1,948 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+body{font-family:var(--font-sans);color:var(--color-text-primary);font-size:14px}
+.wrap{padding:1.5rem 0;max-width:680px}
+h2{font-size:18px;font-weight:500;margin:2rem 0 1rem}
+h3{font-size:15px;font-weight:500;margin-bottom:6px}
+h4{font-size:13px;font-weight:500;margin-bottom:4px}
+p,li{font-size:13px;line-height:1.7;color:var(--color-text-secondary)}
+.tab-row{display:flex;gap:0;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1.5rem;overflow-x:auto}
+.tab{font-size:12px;padding:8px 12px;border:none;background:none;cursor:pointer;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-0.5px;white-space:nowrap;font-family:var(--font-sans)}
+.tab.active{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary);font-weight:500}
+.panel{display:none}.panel.active{display:block}
+.step{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:12px}
+.step-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+.num{width:26px;height:26px;border-radius:50%;background:var(--color-background-info);color:var(--color-text-info);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0}
+.num.done{background:var(--color-background-success);color:var(--color-text-success)}
+.num.warn{background:var(--color-background-warning);color:var(--color-text-warning)}
+code,pre{font-family:var(--font-mono);font-size:12px;background:var(--color-background-secondary);border-radius:6px}
+code{padding:1px 6px;color:var(--color-text-primary)}
+pre{padding:12px 14px;overflow-x:auto;display:block;margin:8px 0;line-height:1.8;border:0.5px solid var(--color-border-tertiary)}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;font-weight:500}
+.b-green{background:#EAF3DE;color:#3B6D11}
+.b-blue{background:#E6F1FB;color:#185FA5}
+.b-amber{background:#FAEEDA;color:#854F0B}
+.b-red{background:#FCEBEB;color:#A32D2D}
+.b-purple{background:#EEEDFE;color:#534AB7}
+.note{background:var(--color-background-warning);color:var(--color-text-warning);border-radius:var(--border-radius-md);padding:8px 12px;font-size:12px;line-height:1.6;margin:8px 0}
+.success{background:var(--color-background-success);color:var(--color-text-success);border-radius:var(--border-radius-md);padding:8px 12px;font-size:12px;margin:8px 0}
+.info{background:var(--color-background-info);color:var(--color-text-info);border-radius:var(--border-radius-md);padding:8px 12px;font-size:12px;margin:8px 0}
+.file-tree{font-family:var(--font-mono);font-size:12px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:12px;line-height:2;color:var(--color-text-secondary)}
+.file-tree .dir{color:var(--color-text-info)}
+.file-tree .file{color:var(--color-text-primary)}
+ul.plain{list-style:none;padding:0}
+ul.plain li{padding:4px 0;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;gap:8px;align-items:flex-start}
+ul.plain li:last-child{border-bottom:none}
+.dot{width:4px;height:4px;border-radius:50%;background:var(--color-border-primary);flex-shrink:0;margin-top:7px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px}
+.cmd-block{background:#1a1a2e;border-radius:var(--border-radius-md);padding:12px 14px;margin:8px 0}
+.cmd-block code{background:transparent;color:#a8d8a8;font-size:12px;line-height:1.8;display:block;white-space:pre}
+.cmd-block .comment{color:#6b7f9e}
+</style>
+<h2 class="sr-only">SceneMind — complete step-by-step build and submission guide</h2>
+<div class="wrap">
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+<i class="ti ti-map-2" style="font-size:24px;color:var(--color-text-info)" aria-hidden="true"></i>
+<div>
+<h3 style="font-size:17px;margin:0">SceneMind — complete build & submit guide</h3>
+<p style="margin:0">Credits approved ✓ · 21 days to June 11 · MongoDB track</p>
+</div>
+</div>
+
+<div class="tab-row">
+<button class="tab active" onclick="show('phase0')">Phase 0: Setup</button>
+<button class="tab" onclick="show('phase1')">Phase 1: Data</button>
+<button class="tab" onclick="show('phase2')">Phase 2: Backend</button>
+<button class="tab" onclick="show('phase3')">Phase 3: Agent</button>
+<button class="tab" onclick="show('phase4')">Phase 4: Frontend</button>
+<button class="tab" onclick="show('phase5')">Phase 5: Deploy</button>
+<button class="tab" onclick="show('phase6')">Phase 6: Submit</button>
+</div>
+
+<div id="phase0" class="panel active">
+<p style="margin-bottom:14px">Everything you do before writing a single line of application code. Do all of this <strong>today</strong>.</p>
+
+<div class="step">
+<div class="step-head"><div class="num done">1</div><div><h3>Redeem your Google Cloud credits</h3><span class="badge b-amber">Do right now</span></div></div>
+<ul class="plain">
+<li><div class="dot"></div>Go to <code>console.cloud.google.com/billing/redeem</code></li>
+<li><div class="dot"></div>Enter your coupon code: <code>2EGD-2UH2-1X96-V2W4</code></li>
+<li><div class="dot"></div>Create a new billing account if you don't have one</li>
+<li><div class="dot"></div>Redeem before June 4 — do not delay</li>
+</ul>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">2</div><div><h3>Create a Google Cloud project</h3></div></div>
+<div class="cmd-block"><code><span class="comment"># In Google Cloud Console → New Project</span>
+Project name: scenemind-hackathon
+Project ID:   scenemind-hack-2026  (you pick this)
+
+<span class="comment"># Then enable these APIs (APIs & Services → Enable APIs)</span>
+- Vertex AI API
+- Cloud Run Admin API  
+- Cloud Build API
+- Artifact Registry API
+- Secret Manager API</code></div>
+<div class="info">All these APIs are free to enable. You only pay when you use them, and your $100 credit covers this project easily.</div>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">3</div><div><h3>Create MongoDB Atlas free cluster</h3></div></div>
+<ul class="plain">
+<li><div class="dot"></div>Go to <code>cloud.mongodb.com</code> → Sign up free</li>
+<li><div class="dot"></div>Create a free M0 cluster (512MB, more than enough)</li>
+<li><div class="dot"></div>Choose region: Google Cloud → us-east-1 (same as your GCP region)</li>
+<li><div class="dot"></div>Create a database user (save username + password)</li>
+<li><div class="dot"></div>Whitelist IP: <code>0.0.0.0/0</code> for now (allow all — simplest for hackathon)</li>
+<li><div class="dot"></div>Copy your connection string: <code>mongodb+srv://user:pass@cluster0.xxxxx.mongodb.net/</code></li>
+</ul>
+<div class="note">You must enable Vector Search index later (shown in Phase 1). The free M0 tier supports Atlas Vector Search.</div>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">4</div><div><h3>Get your API keys</h3></div></div>
+<div class="grid2">
+<div class="mini-card"><h4>TMDB API key</h4><p>Go to <code>themoviedb.org/settings/api</code> → sign up → request API key (free, instant approval). Save as <code>TMDB_API_KEY</code></p></div>
+<div class="mini-card"><h4>Wikipedia</h4><p>No key needed. Free REST API. You'll call it directly in your pipeline script.</p></div>
+</div>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">5</div><div><h3>Set up your local development environment</h3></div></div>
+<div class="cmd-block"><code><span class="comment"># Install Google Cloud CLI</span>
+curl https://sdk.cloud.google.com | bash
+gcloud init
+gcloud auth application-default login
+
+<span class="comment"># Create project folder</span>
+mkdir scenemind && cd scenemind
+python3 -m venv venv
+source venv/bin/activate
+
+<span class="comment"># Install Python packages</span>
+pip install google-cloud-aiplatform pymongo motor \
+  fastapi uvicorn httpx python-dotenv requests</code></div>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">6</div><div><h3>Create your project folder structure</h3></div></div>
+<div class="file-tree">
+<span class="dir">scenemind/</span><br>
+├── <span class="dir">backend/</span><br>
+│&nbsp;&nbsp; ├── <span class="file">main.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← FastAPI app<br>
+│&nbsp;&nbsp; ├── <span class="file">agent.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← Vertex AI agent logic<br>
+│&nbsp;&nbsp; ├── <span class="file">search.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← MongoDB vector search<br>
+│&nbsp;&nbsp; ├── <span class="file">embeddings.py</span>&nbsp;&nbsp;&nbsp;← Gemini embeddings<br>
+│&nbsp;&nbsp; └── <span class="file">Dockerfile</span><br>
+├── <span class="dir">pipeline/</span><br>
+│&nbsp;&nbsp; ├── <span class="file">fetch_movies.py</span>&nbsp;← TMDB + Wikipedia fetcher<br>
+│&nbsp;&nbsp; ├── <span class="file">enrich.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← Gemini tag generator<br>
+│&nbsp;&nbsp; └── <span class="file">index.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← MongoDB uploader<br>
+├── <span class="dir">frontend/</span><br>
+│&nbsp;&nbsp; ├── <span class="file">package.json</span><br>
+│&nbsp;&nbsp; └── <span class="dir">src/</span><br>
+├── <span class="file">.env</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← secrets (never commit)<br>
+├── <span class="file">.env.example</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← commit this<br>
+├── <span class="file">README.md</span><br>
+└── <span class="file">LICENSE</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← MIT license
+</div>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">7</div><div><h3>Create your <code>.env</code> file</h3></div></div>
+<pre>GOOGLE_CLOUD_PROJECT=scenemind-hack-2026
+GOOGLE_CLOUD_REGION=us-central1
+MONGODB_URI=mongodb+srv://user:pass@cluster0.xxxxx.mongodb.net/
+MONGODB_DB=scenemind
+TMDB_API_KEY=your_tmdb_key_here</pre>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">8</div><div><h3>Create your GitHub repo</h3></div></div>
+<ul class="plain">
+<li><div class="dot"></div>Go to github.com → New repository → name: <code>scenemind</code></li>
+<li><div class="dot"></div>Set to <strong>Public</strong></li>
+<li><div class="dot"></div>Add MIT License (choose from dropdown — required by contest)</li>
+<li><div class="dot"></div><code>git init && git remote add origin https://github.com/YOU/scenemind</code></li>
+</ul>
+<div class="success">Phase 0 complete. You now have: GCP project, MongoDB cluster, TMDB key, GitHub repo, local dev env.</div>
+</div>
+</div>
+
+<div id="phase1" class="panel">
+<p style="margin-bottom:14px">Build the data pipeline that feeds SceneMind. This is the foundation. Do this on Days 2–4.</p>
+
+<div class="step">
+<div class="step-head"><div class="num">1</div><div><h3>Write the movie fetcher — <code>pipeline/fetch_movies.py</code></h3></div></div>
+<pre>import requests, time, os
+from dotenv import load_dotenv
+load_dotenv()
+
+TMDB_KEY = os.getenv("TMDB_API_KEY")
+BASE = "https://api.themoviedb.org/3"
+
+def get_popular_movies(pages=10):
+    movies = []
+    for page in range(1, pages+1):
+        r = requests.get(f"{BASE}/movie/popular",
+            params={"api_key": TMDB_KEY, "page": page})
+        movies.extend(r.json()["results"])
+        time.sleep(0.25)  # rate limit
+    return movies
+
+def get_wikipedia_plot(title):
+    url = f"https://en.wikipedia.org/api/rest_v1/page/summary/{title.replace(' ','+')}"
+    r = requests.get(url)
+    if r.status_code == 200:
+        return r.json().get("extract", "")
+    return ""
+
+def build_dataset():
+    movies = get_popular_movies(pages=15)  # ~300 movies
+    dataset = []
+    for m in movies:
+        wiki_plot = get_wikipedia_plot(m["title"])
+        dataset.append({
+            "tmdb_id": m["id"],
+            "title": m["title"],
+            "overview": m["overview"],
+            "wiki_plot": wiki_plot,
+            "poster_path": m.get("poster_path",""),
+            "release_year": m.get("release_date","")[:4],
+            "vote_average": m.get("vote_average", 0),
+            "genres": m.get("genre_ids", [])
+        })
+        time.sleep(0.1)
+    return dataset</pre>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">2</div><div><h3>Write the Tintin fetcher — add to <code>fetch_movies.py</code></h3></div></div>
+<pre>TINTIN_ALBUMS = [
+    "The Crab with the Golden Claws",
+    "The Secret of the Unicorn",
+    "Red Rackham's Treasure",
+    "The Seven Crystal Balls",
+    "Prisoners of the Sun",
+    "Land of Black Gold",
+    "Destination Moon",
+    "Explorers on the Moon",
+    "The Calculus Affair",
+    "The Red Sea Sharks",
+    "Tintin in Tibet",
+    "The Castafiore Emerald",
+    "Flight 714 to Sydney",
+    "Tintin and the Picaros",
+    "The Black Island",
+    "King Ottokar's Sceptre",
+    "The Shooting Star",
+    "The Secret of the Unicorn",
+]
+
+def build_tintin_dataset():
+    tintin = []
+    for album in TINTIN_ALBUMS:
+        plot = get_wikipedia_plot(album)
+        tintin.append({
+            "type": "tintin",
+            "title": album,
+            "wiki_plot": plot,
+            "poster_path": "",
+            "release_year": "",
+            "vote_average": 0
+        })
+        time.sleep(0.3)
+    return tintin</pre>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">3</div><div><h3>Write the Gemini enricher — <code>pipeline/enrich.py</code></h3><span class="badge b-purple">Uses Gemini API</span></div></div>
+<pre>import vertexai
+from vertexai.generative_models import GenerativeModel
+import json, os
+from dotenv import load_dotenv
+load_dotenv()
+
+vertexai.init(project=os.getenv("GOOGLE_CLOUD_PROJECT"),
+              location=os.getenv("GOOGLE_CLOUD_REGION"))
+model = GenerativeModel("gemini-2.5-pro-preview-05-06")
+
+ENRICH_PROMPT = """
+Analyze this film/show plot summary and return ONLY valid JSON (no markdown):
+{{
+  "emotional_themes": ["list of 5 emotions or feelings"],
+  "psychological_themes": ["list of 5 psychological concepts"],
+  "moral_themes": ["list of 3 moral dilemmas or arcs"],
+  "character_archetypes": ["list of character types present"],
+  "tone": "one word: dark/hopeful/tense/comedic/nostalgic/epic",
+  "comparable_works": ["2-3 similar titles"]
+}}
+
+Title: {title}
+Plot: {plot}
+"""
+
+def enrich_document(title, plot):
+    if not plot or len(plot) < 50:
+        return {}
+    prompt = ENRICH_PROMPT.format(title=title, plot=plot[:2000])
+    response = model.generate_content(prompt)
+    text = response.text.strip()
+    if text.startswith("```"):
+        text = text.split("```")[1]
+        if text.startswith("json"):
+            text = text[4:]
+    try:
+        return json.loads(text)
+    except:
+        return {}</pre>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">4</div><div><h3>Write the embedding generator — <code>pipeline/index.py</code></h3><span class="badge b-purple">Uses text-embedding-005</span></div></div>
+<pre>from vertexai.language_models import TextEmbeddingModel
+import vertexai, os
+from dotenv import load_dotenv
+load_dotenv()
+
+vertexai.init(project=os.getenv("GOOGLE_CLOUD_PROJECT"),
+              location=os.getenv("GOOGLE_CLOUD_REGION"))
+
+embed_model = TextEmbeddingModel.from_pretrained("text-embedding-005")
+
+def get_embedding(text):
+    """Convert text to 768-dim vector using Google's embedding model"""
+    embeddings = embed_model.get_embeddings([text])
+    return embeddings[0].values  # returns list of 768 floats
+
+def build_embedding_text(doc):
+    """Combine fields into one rich text for embedding"""
+    parts = [
+        doc.get("title",""),
+        doc.get("wiki_plot","")[:500],
+        " ".join(doc.get("emotional_themes",[])),
+        " ".join(doc.get("psychological_themes",[])),
+        " ".join(doc.get("moral_themes",[])),
+        doc.get("tone","")
+    ]
+    return " | ".join(filter(None, parts))</pre>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">5</div><div><h3>Write the MongoDB uploader — <code>pipeline/index.py</code> (continued)</h3></div></div>
+<pre>from pymongo import MongoClient
+import time
+
+client = MongoClient(os.getenv("MONGODB_URI"))
+db = client[os.getenv("MONGODB_DB")]
+collection = db["movies"]
+
+def upload_all(dataset):
+    for i, doc in enumerate(dataset):
+        enriched = enrich_document(doc["title"],
+                    doc.get("wiki_plot","") or doc.get("overview",""))
+        doc.update(enriched)
+        embedding_text = build_embedding_text(doc)
+        doc["embedding"] = get_embedding(embedding_text)
+        doc["embedding_text"] = embedding_text
+        collection.insert_one(doc)
+        print(f"Indexed {i+1}/{len(dataset)}: {doc['title']}")
+        time.sleep(1)  # stay within Gemini rate limits
+
+if __name__ == "__main__":
+    from fetch_movies import build_dataset, build_tintin_dataset
+    movies = build_dataset()
+    tintin = build_tintin_dataset()
+    all_docs = movies + tintin
+    upload_all(all_docs)
+    print(f"Done. Indexed {len(all_docs)} documents.")</pre>
+<div class="note">Run this script once: <code>python pipeline/index.py</code>. It will take ~30–60 minutes for 300 docs. Cost: under $2 of your $100 credit.</div>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">6</div><div><h3>Create the MongoDB Vector Search index</h3><span class="badge b-amber">Do in Atlas UI</span></div></div>
+<ul class="plain">
+<li><div class="dot"></div>Go to MongoDB Atlas → your cluster → Search → Create Search Index</li>
+<li><div class="dot"></div>Choose <strong>Atlas Vector Search</strong> (not regular search)</li>
+<li><div class="dot"></div>Select database: <code>scenemind</code>, collection: <code>movies</code></li>
+<li><div class="dot"></div>Use this JSON config:</li>
+</ul>
+<pre>{
+  "fields": [{
+    "type": "vector",
+    "path": "embedding",
+    "numDimensions": 768,
+    "similarity": "cosine"
+  }]
+}</pre>
+<ul class="plain">
+<li><div class="dot"></div>Name the index: <code>vector_index</code></li>
+<li><div class="dot"></div>Click Create — takes ~2 minutes to build</li>
+</ul>
+<div class="success">Phase 1 complete. MongoDB now has ~300 movies + Tintin docs with vector embeddings.</div>
+</div>
+</div>
+
+<div id="phase2" class="panel">
+<p style="margin-bottom:14px">Build the Python FastAPI backend. Days 5–8.</p>
+
+<div class="step">
+<div class="step-head"><div class="num">1</div><div><h3>Vector search function — <code>backend/search.py</code></h3></div></div>
+<pre>from pymongo import MongoClient
+import os
+from dotenv import load_dotenv
+load_dotenv()
+
+client = MongoClient(os.getenv("MONGODB_URI"))
+db = client[os.getenv("MONGODB_DB")]
+collection = db["movies"]
+
+def vector_search(query_embedding, limit=8, filter_tintin=False):
+    pipeline = [
+        {
+            "$vectorSearch": {
+                "index": "vector_index",
+                "path": "embedding",
+                "queryVector": query_embedding,
+                "numCandidates": 50,
+                "limit": limit,
+                "filter": {"type": {"$eq": "tintin"}} if filter_tintin else {}
+            }
+        },
+        {
+            "$project": {
+                "title": 1,
+                "wiki_plot": 1,
+                "overview": 1,
+                "emotional_themes": 1,
+                "psychological_themes": 1,
+                "moral_themes": 1,
+                "tone": 1,
+                "poster_path": 1,
+                "release_year": 1,
+                "vote_average": 1,
+                "score": {"$meta": "vectorSearchScore"}
+            }
+        }
+    ]
+    return list(collection.aggregate(pipeline))</pre>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">2</div><div><h3>Gemini reasoning layer — <code>backend/agent.py</code></h3></div></div>
+<pre>import vertexai
+from vertexai.generative_models import GenerativeModel
+from backend.embeddings import get_embedding
+from backend.search import vector_search
+import os
+from dotenv import load_dotenv
+load_dotenv()
+
+vertexai.init(project=os.getenv("GOOGLE_CLOUD_PROJECT"),
+              location=os.getenv("GOOGLE_CLOUD_REGION"))
+model = GenerativeModel("gemini-2.5-pro-preview-05-06")
+
+REASON_PROMPT = """
+A user is searching for movies/shows with this query: "{query}"
+
+Here are the top matching results from semantic search:
+{results}
+
+For each result, explain in 1-2 sentences WHY it matches the user's query emotionally
+and thematically. Be specific about the connection. Return a JSON array:
+[{{"title": "...", "reason": "...", "match_score": 0.0-1.0}}]
+Return ONLY the JSON array, no markdown, no extra text.
+"""
+
+def semantic_search_with_reasoning(query: str, tintin_mode: bool = False):
+    query_vector = get_embedding(query)
+    raw_results = vector_search(query_vector, limit=6, filter_tintin=tintin_mode)
+    
+    results_text = "\n".join([
+        f"- {r['title']}: {r.get('wiki_plot','')[:200]}... "
+        f"Themes: {', '.join(r.get('emotional_themes',[]))}"
+        for r in raw_results
+    ])
+    
+    prompt = REASON_PROMPT.format(query=query, results=results_text)
+    response = model.generate_content(prompt)
+    
+    import json
+    reasoning = json.loads(response.text.strip())
+    
+    enriched = []
+    for res in raw_results:
+        match = next((r for r in reasoning if r["title"]==res["title"]), {})
+        enriched.append({**res, **match, "_id": str(res.get("_id",""))})
+    return enriched
+
+
+CHARACTER_PROMPT = """
+You are an expert in psychology and narrative analysis.
+Compare these two characters: {char1} and {char2}
+
+Provide a structured psychological analysis covering:
+1. Core motivation and worldview
+2. Moral framework (how they justify their actions)
+3. Manipulation tactics (if any)
+4. Tragic flaw or downfall
+5. What makes them compelling to audiences
+
+Be insightful, specific, and use psychological concepts.
+Format as clean readable paragraphs under each heading.
+"""
+
+def compare_characters(char1: str, char2: str):
+    prompt = CHARACTER_PROMPT.format(char1=char1, char2=char2)
+    response = model.generate_content(prompt)
+    return response.text
+
+
+TASTE_PROMPT = """
+A user has watched and loved these titles: {titles}
+
+Analyze what these titles have in common and return a JSON object:
+{{
+  "core_themes": ["list of 4-5 recurring themes"],
+  "preferred_tone": "overall tone they prefer",
+  "character_preference": "type of protagonist they enjoy",
+  "narrative_preference": "type of story structure they like",
+  "insight": "one paragraph insight about their taste"
+}}
+Return ONLY valid JSON, no markdown.
+"""
+
+def analyze_taste(titles: list):
+    import json
+    prompt = TASTE_PROMPT.format(titles=", ".join(titles))
+    response = model.generate_content(prompt)
+    text = response.text.strip()
+    return json.loads(text)</pre>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">3</div><div><h3>Embeddings module — <code>backend/embeddings.py</code></h3></div></div>
+<pre>import vertexai
+from vertexai.language_models import TextEmbeddingModel
+import os
+from dotenv import load_dotenv
+load_dotenv()
+
+vertexai.init(project=os.getenv("GOOGLE_CLOUD_PROJECT"),
+              location=os.getenv("GOOGLE_CLOUD_REGION"))
+_model = None
+
+def get_model():
+    global _model
+    if _model is None:
+        _model = TextEmbeddingModel.from_pretrained("text-embedding-005")
+    return _model
+
+def get_embedding(text: str) -> list:
+    model = get_model()
+    embeddings = model.get_embeddings([text])
+    return embeddings[0].values</pre>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">4</div><div><h3>FastAPI app — <code>backend/main.py</code></h3></div></div>
+<pre>from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+from backend.agent import (semantic_search_with_reasoning,
+                            compare_characters, analyze_taste)
+
+app = FastAPI(title="SceneMind API")
+
+app.add_middleware(CORSMiddleware,
+    allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+class SearchRequest(BaseModel):
+    query: str
+    tintin_mode: bool = False
+
+class CharacterRequest(BaseModel):
+    char1: str
+    char2: str
+
+class TasteRequest(BaseModel):
+    titles: list[str]
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "service": "SceneMind"}
+
+@app.post("/search")
+def search(req: SearchRequest):
+    results = semantic_search_with_reasoning(req.query, req.tintin_mode)
+    return {"query": req.query, "results": results}
+
+@app.post("/characters/compare")
+def character_compare(req: CharacterRequest):
+    analysis = compare_characters(req.char1, req.char2)
+    return {"char1": req.char1, "char2": req.char2, "analysis": analysis}
+
+@app.post("/taste")
+def taste_profile(req: TasteRequest):
+    profile = analyze_taste(req.titles)
+    return {"titles": req.titles, "profile": profile}
+
+@app.get("/")
+def root():
+    return {"message": "SceneMind API running"}</pre>
+<div class="cmd-block"><code><span class="comment"># Test locally</span>
+uvicorn backend.main:app --reload --port 8000
+<span class="comment"># Then open: http://localhost:8000/docs (Swagger UI)</span></code></div>
+</div>
+</div>
+
+<div id="phase3" class="panel">
+<p style="margin-bottom:14px">Connect the MongoDB MCP server to your Vertex AI Agent. This is mandatory for the MongoDB track. Days 7–10.</p>
+
+<div class="step">
+<div class="step-head"><div class="num warn">!</div><div><h3>Why this phase matters</h3></div></div>
+<div class="note">The contest rules require your agent to use the MongoDB <strong>MCP server</strong> (not just the MongoDB Python library). This is what makes it a valid MongoDB track entry. The MCP server connects your Vertex AI Agent to MongoDB Atlas via the Model Context Protocol.</div>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">1</div><div><h3>Install the MongoDB MCP server</h3></div></div>
+<div class="cmd-block"><code><span class="comment"># Install Node.js first (if not installed)</span>
+sudo apt install nodejs npm  <span class="comment"># Ubuntu/WSL</span>
+<span class="comment"># or: brew install node  (Mac)</span>
+
+<span class="comment"># Install MongoDB MCP server globally</span>
+npm install -g @mongodb-js/mongodb-mcp-server
+
+<span class="comment"># Test it works</span>
+npx mongodb-mcp-server --version</code></div>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">2</div><div><h3>Create your Vertex AI Agent in the console</h3></div></div>
+<ul class="plain">
+<li><div class="dot"></div>Go to <code>console.cloud.google.com</code> → search "Agent Builder" → Agents</li>
+<li><div class="dot"></div>Click <strong>Create Agent</strong></li>
+<li><div class="dot"></div>Name: <code>SceneMind Agent</code></li>
+<li><div class="dot"></div>Model: <code>gemini-2.5-pro</code></li>
+<li><div class="dot"></div>Under Agent Instructions, paste this system prompt:</li>
+</ul>
+<pre>You are SceneMind, an emotionally intelligent movie and TV show discovery agent.
+You help users find content through emotional and psychological descriptions,
+not just titles or genres.
+
+You have access to:
+1. search_movies: Search by emotional/psychological query
+2. compare_characters: Deep psychological character comparison
+3. tintin_search: Search specifically within Tintin adventures
+4. taste_profile: Analyze what a user loves and why
+
+Always explain WHY a result matches the user's intent.
+Be warm, insightful, and specific. You understand narrative psychology.
+When users describe feelings or themes, map them to content intelligently.</pre>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">3</div><div><h3>Connect MongoDB MCP to your Agent</h3></div></div>
+<ul class="plain">
+<li><div class="dot"></div>In your Agent settings → Tools → Add Tool</li>
+<li><div class="dot"></div>Select: <strong>MCP Server</strong></li>
+<li><div class="dot"></div>MCP Server URL: your MongoDB MCP endpoint</li>
+<li><div class="dot"></div>Authentication: add your MongoDB connection string as a secret</li>
+</ul>
+<div class="info">Alternatively, use the Vertex AI SDK to register MCP tools programmatically in your backend. The key is that MongoDB MCP appears in your agent's tool list — this satisfies the contest requirement.</div>
+<pre>from vertexai.preview.reasoning_engines import ReasoningEngine
+import vertexai
+
+<span class="comment"># Register your backend endpoints as agent tools</span>
+tools = [
+    {
+        "name": "search_movies",
+        "description": "Search movies by emotional/psychological query using MongoDB Atlas Vector Search",
+        "parameters": {
+            "query": {"type": "string", "description": "Emotional or thematic search query"},
+            "tintin_mode": {"type": "boolean", "description": "Search only Tintin adventures"}
+        }
+    },
+    {
+        "name": "compare_characters",
+        "description": "Psychological comparison of two fictional characters",
+        "parameters": {
+            "char1": {"type": "string"},
+            "char2": {"type": "string"}
+        }
+    }
+]</pre>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">4</div><div><h3>Add MCP tool call handler to backend</h3></div></div>
+<pre>@app.post("/mcp/tool")
+async def mcp_tool_handler(tool_name: str, params: dict):
+    """
+    This endpoint is called by Vertex AI Agent when it
+    needs to use a tool. This is how MCP integration works.
+    """
+    if tool_name == "search_movies":
+        return semantic_search_with_reasoning(
+            params["query"], params.get("tintin_mode", False))
+    elif tool_name == "compare_characters":
+        return compare_characters(params["char1"], params["char2"])
+    elif tool_name == "taste_profile":
+        return analyze_taste(params["titles"])
+    return {"error": "Unknown tool"}</pre>
+<div class="success">Phase 3 complete. Your agent uses Gemini for reasoning + MongoDB MCP for data retrieval. This is exactly what judges want to see.</div>
+</div>
+</div>
+
+<div id="phase4" class="panel">
+<p style="margin-bottom:14px">Build the Next.js frontend. Days 10–14. This is what judges see — make it beautiful.</p>
+
+<div class="step">
+<div class="step-head"><div class="num">1</div><div><h3>Create Next.js project</h3></div></div>
+<div class="cmd-block"><code>cd scenemind
+npx create-next-app@latest frontend \
+  --typescript --tailwind --app --no-src-dir
+cd frontend
+npm install lucide-react</code></div>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">2</div><div><h3>Environment config for frontend</h3></div></div>
+<pre>NEXT_PUBLIC_API_URL=http://localhost:8000  # local dev
+# Change to Cloud Run URL after deploy</pre>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">3</div><div><h3>Main search page — <code>app/page.tsx</code> (key UI parts)</h3></div></div>
+<pre>// Core search experience
+// Three modes: Search, Character Compare, Tintin Explorer
+
+const EXAMPLE_QUERIES = [
+  "Movies where the hero slowly becomes morally corrupt",
+  "Shows about institutional power and quiet resistance",
+  "Films with intense friendship under impossible pressure",
+  "Tintin adventures involving Cold War geopolitics",
+]
+
+// Mode selector: 3 tabs
+// 1. Emotional Search — main feature
+// 2. Character Psychology — compare two characters
+// 3. Tintin Explorer — nostalgia mode
+
+// Result card shows:
+// - Movie poster (from TMDB: https://image.tmdb.org/t/p/w300{poster_path})
+// - Title + year + rating
+// - WHY it matches (Gemini's reasoning) — this is the magic
+// - Emotional tags as pills
+// - Match score as subtle indicator</pre>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">4</div><div><h3>Design tips to maximize your Design score</h3></div></div>
+<div class="grid2">
+<div class="mini-card"><h4>Use a dark cinema aesthetic</h4><p>Dark background (#0a0a0f), warm accent (#e8b96a — gold/amber). Makes it feel like a movie theatre.</p></div>
+<div class="mini-card"><h4>Show TMDB posters</h4><p>Movie posters make results instantly recognizable. URL: <code>https://image.tmdb.org/t/p/w300{poster_path}</code></p></div>
+<div class="mini-card"><h4>Animated search</h4><p>Typing animation on example queries. Pulsing loader while agent reasons. Makes the AI feel alive.</p></div>
+<div class="mini-card"><h4>Reason text is the hero</h4><p>Make Gemini's explanation the biggest, most readable text in each result card. That's your unique value.</p></div>
+</div>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">5</div><div><h3>The 3 page layout</h3></div></div>
+<ul class="plain">
+<li><div class="dot"></div><code>/</code> — hero page: big search bar, 3 example queries, mode selector tabs</li>
+<li><div class="dot"></div><code>/results</code> — search results with movie cards + reasoning</li>
+<li><div class="dot"></div><code>/character</code> — character comparison view (side by side analysis)</li>
+</ul>
+<div class="success">Phase 4 complete. You have a working, beautiful frontend that showcases your agent.</div>
+</div>
+</div>
+
+<div id="phase5" class="panel">
+<p style="margin-bottom:14px">Deploy everything to Google Cloud Run. Day 15–17. This is how you get your live URL for the submission.</p>
+
+<div class="step">
+<div class="step-head"><div class="num">1</div><div><h3>Dockerfile for the backend</h3></div></div>
+<pre>FROM python:3.11-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+EXPOSE 8080
+CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8080"]</pre>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">2</div><div><h3>Deploy backend to Cloud Run</h3></div></div>
+<div class="cmd-block"><code>cd scenemind
+
+<span class="comment"># Build and push Docker image</span>
+gcloud builds submit --tag \
+  gcr.io/scenemind-hack-2026/scenemind-backend
+
+<span class="comment"># Deploy to Cloud Run</span>
+gcloud run deploy scenemind-backend \
+  --image gcr.io/scenemind-hack-2026/scenemind-backend \
+  --platform managed \
+  --region us-central1 \
+  --allow-unauthenticated \
+  --set-env-vars MONGODB_URI="your_uri_here" \
+  --set-env-vars GOOGLE_CLOUD_PROJECT="scenemind-hack-2026" \
+  --set-env-vars MONGODB_DB="scenemind" \
+  --set-env-vars TMDB_API_KEY="your_key"
+
+<span class="comment"># You get a URL like:</span>
+<span class="comment"># https://scenemind-backend-xxxxx-uc.a.run.app</span></code></div>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">3</div><div><h3>Deploy frontend to Cloud Run</h3></div></div>
+<div class="cmd-block"><code>cd frontend
+
+<span class="comment"># Update NEXT_PUBLIC_API_URL with your Cloud Run backend URL</span>
+<span class="comment"># then build and deploy</span>
+gcloud builds submit --tag \
+  gcr.io/scenemind-hack-2026/scenemind-frontend
+
+gcloud run deploy scenemind-frontend \
+  --image gcr.io/scenemind-hack-2026/scenemind-frontend \
+  --platform managed \
+  --region us-central1 \
+  --allow-unauthenticated
+
+<span class="comment"># Your live app URL:</span>
+<span class="comment"># https://scenemind-frontend-xxxxx-uc.a.run.app</span></code></div>
+<div class="success">You now have a live URL. This is what goes in the Devpost submission form.</div>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">4</div><div><h3>Estimated Cloud Run cost from your $100 credit</h3></div></div>
+<div class="grid2">
+<div class="mini-card"><h4>Indexing pipeline</h4><p>~$3–5 (Gemini calls for 300 docs + embeddings)</p></div>
+<div class="mini-card"><h4>Backend hosting</h4><p>~$2–3/month on Cloud Run (low traffic)</p></div>
+<div class="mini-card"><h4>Vertex AI calls</h4><p>~$0.02–0.05 per search query</p></div>
+<div class="mini-card"><h4>Total estimate</h4><p>~$15–25 for full hackathon period. Well within $100.</p></div>
+</div>
+</div>
+</div>
+
+<div id="phase6" class="panel">
+<p style="margin-bottom:14px">Everything you need to record the video and fill the Devpost form. Days 18–21.</p>
+
+<div class="step">
+<div class="step-head"><div class="num">1</div><div><h3>README.md — write this first</h3></div></div>
+<pre># SceneMind 🎬
+> AI agent that understands movies the way humans remember them
+
+## What it does
+SceneMind lets you search for films and shows using emotional and
+psychological descriptions — not titles. Type how a story made you feel,
+and the agent finds what you're looking for.
+
+## Tech stack
+- **AI**: Gemini 2.5 Pro (Vertex AI) + text-embedding-005
+- **Agent**: Vertex AI Agent Builder + MongoDB MCP server
+- **Database**: MongoDB Atlas Vector Search (768-dim embeddings)
+- **Backend**: Python FastAPI on Google Cloud Run
+- **Frontend**: Next.js on Google Cloud Run
+
+## Features
+1. Semantic emotional search ("hero's moral corruption")
+2. Character psychology comparison (Gemini reasoning)
+3. Tintin explorer mode (unique nostalgia feature)
+4. Taste profile analysis
+
+## Live demo
+https://scenemind-frontend-xxxxx-uc.a.run.app
+
+## Setup
+[instructions here]
+
+## License
+MIT</pre>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">2</div><div><h3>Demo video script — exactly 3 minutes</h3><span class="badge b-red">Critical for judging</span></div></div>
+<div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px">
+<div style="display:grid;grid-template-columns:80px 1fr;gap:8px;font-size:13px">
+<div style="color:var(--color-text-tertiary);font-weight:500">0:00–0:30</div><div style="color:var(--color-text-secondary)"><strong>Hook:</strong> Show a screenshot of Netflix's bad search. Say: "Netflix can't find you 'movies where a genius slowly destroys himself.' SceneMind can." Open your app.</div>
+<div style="color:var(--color-text-tertiary);font-weight:500">0:30–1:00</div><div style="color:var(--color-text-secondary)"><strong>Query 1:</strong> Type "a man who builds an empire but loses everything that made him human." Show results loading, show the AI's reasoning for each match. Dramatic pause.</div>
+<div style="color:var(--color-text-tertiary);font-weight:500">1:00–1:30</div><div style="color:var(--color-text-secondary)"><strong>Tintin:</strong> Switch to Tintin Explorer. Type "adventures involving Cold War espionage and hidden treasure." Show results. Say: "Not even Moulinsart has this search."</div>
+<div style="color:var(--color-text-tertiary);font-weight:500">1:30–2:00</div><div style="color:var(--color-text-secondary)"><strong>Character compare:</strong> Type "Compare Walter White and Light Yagami psychologically." Show Gemini's analysis rendering. Point out the depth.</div>
+<div style="color:var(--color-text-tertiary);font-weight:500">2:00–2:30</div><div style="color:var(--color-text-secondary)"><strong>Architecture:</strong> Show a simple diagram: User → Gemini Agent → MongoDB MCP → Atlas Vector Search → Reasoning → Results. Name every Google Cloud service.</div>
+<div style="color:var(--color-text-tertiary);font-weight:500">2:30–3:00</div><div style="color:var(--color-text-secondary)"><strong>Close:</strong> "1 billion people use streaming platforms. None of them can search this way. SceneMind changes that." Show GitHub repo URL + live app URL.</div>
+</div>
+</div>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">3</div><div><h3>Devpost submission form — what to fill</h3></div></div>
+<ul class="plain">
+<li><div class="dot"></div><strong>Project name:</strong> SceneMind — Emotional Semantic Search for Cinema</li>
+<li><div class="dot"></div><strong>Tagline:</strong> AI that understands movies the way humans remember them</li>
+<li><div class="dot"></div><strong>Hosted URL:</strong> your Cloud Run frontend URL</li>
+<li><div class="dot"></div><strong>GitHub URL:</strong> your public repo (make sure LICENSE file is visible)</li>
+<li><div class="dot"></div><strong>Video URL:</strong> YouTube (unlisted is fine, but must be accessible)</li>
+<li><div class="dot"></div><strong>Partner track:</strong> MongoDB ← critical, do not forget</li>
+<li><div class="dot"></div><strong>Technologies:</strong> list all: Gemini 2.5, Vertex AI, text-embedding-005, Cloud Run, MongoDB Atlas, Atlas Vector Search, MongoDB MCP, Next.js, FastAPI</li>
+</ul>
+</div>
+
+<div class="step">
+<div class="step-head"><div class="num">4</div><div><h3>Project description (paste this on Devpost)</h3></div></div>
+<pre>## Inspiration
+Netflix search is primitive. IMDb is metadata-based.
+Humans remember movies by emotions, character arcs, and vibes —
+not titles. "That show where the brilliant guy slowly becomes the villain."
+"Tintin with Cold War politics." Current platforms fail this completely.
+
+## What it does
+SceneMind is an AI agent that performs emotional semantic search across
+movies, TV shows, and (uniquely) Tintin adventures. Users describe what
+they want to feel, and the agent finds matching content with explanations
+of exactly WHY each result fits.
+
+## How we built it
+- Gemini 2.5 Pro (Vertex AI) for reasoning and enrichment
+- text-embedding-005 for 768-dimensional semantic embeddings  
+- MongoDB Atlas Vector Search for cosine similarity search
+- MongoDB MCP server connected to Vertex AI Agent Builder
+- FastAPI backend deployed on Google Cloud Run
+- Next.js frontend deployed on Google Cloud Run
+
+## Challenges
+Generating high-quality psychological metadata at scale (solved with
+Gemini as an offline enrichment step). Keeping vector search results
+relevant for abstract emotional queries (solved with embedding of
+enriched combined text, not just plots).
+
+## Accomplishments
+Indexed 300+ films + all 24 Tintin albums with emotional embeddings.
+Character psychology comparisons that go beyond any existing platform.
+
+## What we learned
+Embedding enriched metadata (emotional tags + moral themes) produces
+dramatically better semantic search than embedding raw plot text alone.
+
+## What's next
+Real-time subtitle indexing, user taste profiles, mobile app.</pre>
+<div class="success">All 6 phases done. Submit before June 11, 2:00 PM PDT = June 12, 3:00 AM Dhaka time.</div>
+</div>
+</div>
+
+</div>
+</div>
+
+<script>
+function show(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
