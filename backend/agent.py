@@ -14,7 +14,7 @@ load_dotenv()
 api_key = os.getenv("GEMINI_API_KEY")
 client = genai.Client(api_key=api_key)
 
-REASONING_MODEL_NAME = "gemini-2.0-flash"
+REASONING_MODEL_NAME = "gemini-2.5-flash"
 
 REASONING_PROMPT = """
 You are SceneMind, an emotionally intelligent cinema and storytelling expert.

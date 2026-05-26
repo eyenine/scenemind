@@ -12,7 +12,7 @@ load_dotenv()
 api_key = os.getenv("GEMINI_API_KEY")
 client = genai.Client(api_key=api_key)
 
-COMIC_MODEL_NAME = "gemini-2.0-flash"
+COMIC_MODEL_NAME = "gemini-2.5-flash"
 
 # ---------------------------------------------------------------------------
 # Mood Expansion — converts a short mood/emotion/weather phrase into a rich
