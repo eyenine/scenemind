@@ -17,11 +17,20 @@ Usage:
   python -m pipeline.fetch_comics --source comicvine
 """
 
+import sys
 import requests
 import time
 import os
 import re
 from dotenv import load_dotenv
+
+# ── Fix Windows cp1252 console encoding ──────────────────────────────────────
+# Manga/comic titles often contain Unicode chars (em-dash, Japanese, etc.)
+# that crash on Windows terminals defaulting to cp1252.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 load_dotenv()
 

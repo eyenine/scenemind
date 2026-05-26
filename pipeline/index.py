@@ -24,6 +24,12 @@ import time
 from pymongo import MongoClient
 from dotenv import load_dotenv
 
+# Fix Windows cp1252 console encoding (manga titles contain Unicode chars)
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 from pipeline.fetch_movies import build_dataset
 from pipeline.fetch_comics import build_comics_dataset
 from pipeline.enrich import enrich_document
