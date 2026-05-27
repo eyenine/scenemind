@@ -1,27 +1,73 @@
-# SceneMind 🎬 — Emotional Semantic Search for Cinema
-> AI agent that understands movies and comic adventures the way humans remember them.
+# SceneMind 🎬 — Emotional & Atmospheric Semantic Discovery for Cinema & Manga
 
-SceneMind is a state-of-the-art media discovery agent built for the **Google Cloud Rapid Agent Hackathon (MongoDB Track)**. It allows users to search for films, TV series, and Tintin comic adventures using emotional, thematic, and psychological descriptions rather than rigid titles or actor tags.
+> **An emotionally intelligent storytelling expert that understands movies, series, manga, and graphic novels the way humans actually remember them — by atmosphere, mood, moral dilemmas, and raw feelings.**
 
----
-
-## 🚀 Key Features
-
-1. **Emotional Semantic Search**: Type how a story makes you feel (e.g., *"movies where friendship slowly breaks under pressure"*) and retrieve matches along with AI-generated explanations of *why* they match.
-2. **Character Psychoanalysis**: Deep side-by-side comparative analysis of complex fictional characters (e.g., *"Compare Johan Liebert and Light Yagami psychologically"*).
-3. **Subconscious Taste Profiling**: Analyze a list of watched titles to reveal recurring themes, protagonist preferences, and media psychological insights.
-4. **Tintin Explorer**: A nostalgic, dedicated vector-indexed search mode specifically for classic Tintin comic adventures.
+SceneMind is a state-of-the-art media discovery agent built for the **Google Cloud Rapid Agent Hackathon (MongoDB Track)**. Traditional streaming platforms and libraries rely on rigid metadata search (actor names, genres, directors). SceneMind breaks this mold by translating abstract, atmospheric, and emotional queries (e.g., *"movies where friendship slowly breaks under pressure"* or *"rainy afternoon melancholy and quiet wonder"*) into highly precise vector recommendations, complete with bespoke generative explanations of *why* each work matches your vibe.
 
 ---
 
-## 🛠️ The Tech Stack
+## 🚀 Key Features & Architectural Upgrades
 
-* **Brain & Reasoning**: Google Vertex AI (`gemini-1.5-pro` & `gemini-1.5-flash`)
-* **Vector Embeddings**: Google Vertex AI `text-embedding-005` (768 dimensions)
-* **Database & Vector Engine**: MongoDB Atlas & Atlas Vector Search (Cosine Similarity)
-* **Agent Integration**: Vertex AI Agent Builder & MongoDB Model Context Protocol (MCP) Server
-* **Backend API**: Python FastAPI deployed on Google Cloud Run
-* **Frontend UI**: Next.js with modern dark cinema styling
+### 1. Cinema Emotional Search (Thematic Reasoning)
+Allows natural language exploration of films and TV shows by abstract feelings, psychological themes, and moral conflicts. SceneMind doesn't search raw plots alone — it vectorizes deep, Gemini-enriched thematic metadata and provides **AI-generated reasoning explanations** matching your precise search intent.
+
+### 2. Comics & Manga Mood Search (The Mood Compass)
+We replaced the rigid Tintin Explorer with a vast, demographic-wide **Comics & Manga Mood Search** powered by a multi-source data pipeline:
+* **Jikan (MyAnimeList API)**: Top-rated Seinen, Josei, Shounen, and Shoujo manga.
+* **AniList GraphQL**: Ingests rich community-driven emotional and psychological metadata tags.
+* **Comic Vine API**: Curated, globally recognized Western graphic novels (e.g., *Watchmen*, *Maus*, *Saga*, *Sandman*).
+* **The Mood Compass UI**: An interactive matrix of 4 customized chip rows mapping **Emotions**, **Weather & Setting**, **Story Vibe**, and **Genre Lenses** for multi-select, instant debounced discovery.
+
+### 3. Fictional Character Psychoanalysis
+A dedicated side-by-side psychological comparison engine. Enter any two characters (e.g., *Walter White* and *Light Yagami*) and receive an in-depth breakdown covering their **Core Motivations**, **Moral Frameworks**, **Manipulation Tactics**, **Tragic Flaws**, and **Narrative Appeals** using precise psychological terms (e.g., *Machiavellianism*, *hubris*, *cognitive dissonance*).
+
+### 4. Subconscious Taste Profiler
+Input a list of titles you love, and SceneMind acts as a media psychologist to analyze recurring narrative motifs, preferred tones, protagonist profiles, and delivers a compassionate, single-paragraph psychological insight into your personal storytelling desires.
+
+### 5. Premium Dark Academia Aesthetic
+We fully modernized the user interface with a sophisticated **Dark Academia design system**:
+* Curated parchment, warm sepia, and espresso HSL colors.
+* Premium typography using **Playfair Display** for classic, literary headings and **Inter** for clean, readable copy.
+* Smooth micro-animations, animated nav underlines, custom sepia scrollbars, and tactile shadow cards.
+
+---
+
+## 🛠️ The High-Performance Tech Stack
+
+* **Brain & Reasoning**: Google Vertex AI / Google AI Studio (**Gemini 2.5 Flash** — upgraded for lightning-fast latency, structured output, and active developer quotas).
+* **Vector Embeddings**: **`gemini-embedding-2`** (Dimension truncated to 768 to achieve incredibly dense, cosine-aligned representation).
+* **Database & Vector Engine**: **MongoDB Atlas & Atlas Vector Search** (declaring dynamic type filtering on `vector_index` for perfect collections segregation).
+* **Backend API**: Python FastAPI configured with **Tenacity Self-Healing Retry Layers**.
+* **Frontend UI**: Next.js (built on App Router, styled with Tailwind CSS + custom global variables, fully responsive).
+* **Hosting**: **Google Cloud Run** (Dockerized deployment, autoscaling).
+
+---
+
+## 🧠 Deep-Dive Technical Integrations
+
+### 1. Offline Semantic Ingestion & Enrichment (`enrich.py`)
+To build the vector database, raw plots (from TMDB and Wikipedia) undergo a **thematic structure extraction** using Gemini. This offline step processes plots into a structured JSON schema:
+```json
+{
+  "emotional_themes": ["existential dread", "quiet grief"],
+  "psychological_themes": ["cognitive dissonance", "survivor guilt"],
+  "moral_themes": ["the ethics of vigilantism"],
+  "character_archetypes": ["tragic antihero"],
+  "tone": "bittersweet",
+  "comparable_works": ["Se7en", "Heat"],
+  "reading_mood": ["rainy afternoon", "late night insomnia"]
+}
+```
+**Why this matters**: Ingesting and vectorizing this context-dense text block (the *thematic architecture*) delivers **exponentially better semantic recall** than embedding raw, unstructured plot text alone.
+
+### 2. The Mood Expansion Engine (`comics_agent.py`)
+Terse queries like *"rainy melancholy"* suffer from poor recall in high-dimensional vector spaces. To solve this, SceneMind runs a **Mood-to-Narrative translation layer** before vectorization. Gemini expands your short feeling/weather input into an evocative 3-4 sentence paragraph detailing the pacing, setting, and emotional rhythm of the story you are seeking. This expanded block is then embedded, yielding perfect alignment with our database entries.
+
+### 3. Production-Grade Self-Healing Resilience
+Hackathon judging spikes can easily saturate free-tier API quotas (e.g. 20 RPM), returning empty fallbacks or timeouts. SceneMind implements a **robust tenacity-retry architecture** with random exponential backoffs across all backend modules. If the API returns a `429 RESOURCE_EXHAUSTED` error, the app gracefully pauses, self-heals, and retrieves the correct AI analysis without failing or crashing.
+
+### 4. Atlas Vector Search Cosine Filtering (Gotcha #1 Recovery)
+When executing query filtering (e.g. searching only for `type="comic"`), MongoDB Atlas requires the filter path to be declared in the search index config. To prevent database crashes on misconfigured clusters, SceneMind’s query layer features a **dual-layer search recovery pattern**: if the filtered aggregation pipeline fails, it automatically falls back to a broad vector query and applies safe, in-memory filtering.
 
 ---
 
@@ -30,57 +76,81 @@ SceneMind is a state-of-the-art media discovery agent built for the **Google Clo
 ```
 scenemind/
 ├── backend/
-│   ├── main.py         # FastAPI API Routing & MCP handler
-│   ├── agent.py        # Vertex AI Generative reasoning layer
-│   ├── search.py       # MongoDB Atlas Vector Search operations
-│   └── embeddings.py   # Cached Google text-embedding-005 calls
+│   ├── main.py         # FastAPI API Routing & CORS handling
+│   ├── agent.py        # Vertex AI Generative reasoning layer & taste profiler
+│   ├── comics_agent.py # Mood Expansion & Comics reasoning pipeline
+│   ├── search.py       # MongoDB Atlas Vector Search & dual-layer fallbacks
+│   └── embeddings.py   # Tenacity-hardened gemini-embedding-2 call wrapper
 ├── pipeline/
-│   ├── fetch_movies.py # TMDB API & Wikipedia plot web scrapers
-│   ├── enrich.py       # Gemini thematic JSON metadata generator
-│   └── index.py        # Embedding pipeline & MongoDB Atlas uploader
-├── .env                # Local secrets configuration (ignored in git)
-├── .env.example        # Shared template configuration
+│   ├── fetch_movies.py # TMDB API & Wikipedia plot scrapers
+│   ├── fetch_comics.py # 3-Source comics ingestion (Jikan, AniList, Comic Vine)
+│   ├── enrich.py       # Structured Gemini thematic metadata generator
+│   └── index.py        # Ingestion orchestrator & MongoDB Atlas uploader
+├── frontend/
+│   ├── src/app/
+│   │   ├── layout.tsx  # Next.js layout loading Google Fonts (Playfair + Inter)
+│   │   ├── page.tsx    # Main search, compare, taste UI with Mood Compass
+│   │   └── globals.css # Dark Academia CSS tokens, custom utility classes
+│   ├── Dockerfile      # Frontend container configuration
+│   └── cloudbuild-frontend.yaml # GCP Cloud Build template
+├── test_suite.py       # Automated integration, latency, and schema test suite
+├── cloudbuild-backend.yaml      # GCP Cloud Build template for python container
 ├── requirements.txt    # Python backend dependencies
-├── LICENSE             # Open-source license (MIT)
-└── README.md           # Onboarding documentation
+├── LICENSE             # MIT License (required by hackathon rules)
+└── README.md           # This onboarding documentation
 ```
 
 ---
 
-## ⚙️ Quick Start Installation
+## ⚙️ Quick Start Installation & Local Run
 
-### 1. Clone & Set Up Python Environment
+### 1. Clone & Set Up Python Virtual Environment
 ```bash
+# Clone the repository
+git clone https://github.com/eyenine/scenemind.git
+cd scenemind
+
 # Create and activate virtual environment
 python -m venv venv
-source venv/bin/activate  # On Windows use: venv\Scripts\activate
+venv\Scripts\activate  # On macOS/Linux use: source venv/bin/activate
 
 # Install dependencies
 pip install -r requirements.txt
 ```
 
-### 2. Configuration
-Copy `.env.example` into a new file named `.env` and fill in your keys:
+### 2. Configure Environment Secrets
+Copy `.env.example` into a new file named `.env` and fill in your variables:
 ```env
-TMDB_API_KEY=your_tmdb_api_key_here
-MONGODB_URI=mongodb+srv://<user>:<password>@cluster0.xxxxx.mongodb.net/
-MONGODB_DB=scenemind
-GOOGLE_CLOUD_PROJECT=your-gcp-project-id
+# TMDB API Key for movie fetching
+TMDB_API_KEY=your_tmdb_key_here
+
+# GCP project details
+GOOGLE_CLOUD_PROJECT=scenemind-497505
 GOOGLE_CLOUD_REGION=us-central1
+
+# MongoDB Atlas connection string and database name
+MONGODB_URI=mongodb+srv://<user>:<password>@cluster0.xxxxx.mongodb.net/?appName=Cluster0
+MONGODB_DB=scenemind
+
+# Gemini API Key (developer / studio)
+GEMINI_API_KEY=AIzaSy...
+
+# Optional: Comic Vine API Key (leave blank to skip Western comics)
+COMIC_VINE_API_KEY=
 ```
 
-### 3. Run TMDB & Wikipedia Indexer
-To run a quick test indexer on a 2-item sample:
+### 3. Run the Comics & Manga Ingestor
+Ingest, enrich, and embed 100+ top manga titles from MyAnimeList (Jikan) directly into your MongoDB collection:
 ```bash
-python pipeline/index.py
-```
-To run the full movies (200 items) + Tintin albums (24 items) scraping, enrichment, and vector uploading pipeline:
-```bash
-python pipeline/index.py --run
+# Run with UTF-8 encoding support enabled
+$env:PYTHONIOENCODING="utf-8"
+python -m pipeline.index --comics --source jikan
 ```
 
 ### 4. Create the MongoDB Atlas Vector Search Index
-Go to your MongoDB Atlas dashboard -> **Search** -> **Create Search Index** -> Select **Atlas Vector Search**. Name the index `vector_index` and map it to your `movies` collection using this exact JSON config:
+1. Go to your MongoDB Atlas dashboard -> **Search** -> **Create Search Index**.
+2. Select **Atlas Vector Search** (JSON Editor).
+3. Name the index `vector_index` and map it to your `movies` collection using this JSON config:
 ```json
 {
   "fields": [
@@ -97,24 +167,81 @@ Go to your MongoDB Atlas dashboard -> **Search** -> **Create Search Index** -> S
   ]
 }
 ```
-*Note: Declaring the `type` field as a `filter` field is critical to prevent database crashes when toggling search filters (Gotcha #1).*
 
-### 5. Launch FastAPI Backend
+### 5. Launch Local Services
+**Start Backend (FastAPI)**:
 ```bash
-# From project root
-uvicorn backend.main:app --reload --port 8080
+python -m uvicorn backend.main:app --reload --port 8000
 ```
-Open [http://localhost:8080/docs](http://localhost:8080/docs) in your browser to view the interactive OpenAPI/Swagger documentation.
+**Start Frontend (Next.js)**:
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open **[http://localhost:3000](http://localhost:3000)** in your browser!
 
 ---
 
-## 🛡️ Hackathon Crucial Implementation Notes
+## 🧪 Automated Verification Suite
 
-* **Tenacity Quota Safeguards**: Heavy ingestion pipelines often exhaust default Vertex AI API quotas (e.g. 15 RPM). SceneMind implements robust random exponential retries via the `tenacity` library in `pipeline/enrich.py` to ensure seamless completion.
-* **Structured Output Optimization**: Rather than parsing raw markdown code fences, SceneMind configures Vertex AI GenerativeModels to emit native JSON structures directly using `response_mime_type="application/json"`.
-* **Database Filtering Recovery**: The backend search pipeline (`backend/search.py`) features a dual-layer search recovery pattern. If your MongoDB index does not have type-filtering enabled, it catches the database exception gracefully and performs safe in-memory filtering.
+We developed a dedicated test suite in **`test_suite.py`** that runs sequential queries across all endpoint archetypes, measures performance telemetry, and validates output schemas. 
+
+To run the automated tests:
+```bash
+python test_suite.py
+```
+
+### Telemetry Results (100% SUCCESS):
+```
+============================================================
+TELEMETRY AND RESULTS REPORT
+============================================================
+
+[PASS] Test: Cinema Semantic Search (Morality Theme)
+  Status:    PASSED
+  Latency:   10884.42ms
+
+[PASS] Test: Cinema Semantic Search (Complex Friendship Vibe)
+  Status:    PASSED
+  Latency:   10903.36ms
+
+[PASS] Test: Comics & Manga Mood Search (Melancholy Rain)
+  Status:    PASSED
+  Latency:   18051.02ms
+
+[PASS] Test: Comics & Manga Mood Search (High Adrenaline Combat)
+  Status:    PASSED
+  Latency:   15211.93ms
+
+[PASS] Test: Character Psychology Comparison
+  Status:    PASSED
+  Latency:   7286.50ms
+
+[PASS] Test: Subconscious Taste Profiler
+  Status:    PASSED
+  Latency:   7692.93ms
+
+============================================================
+Final Score: 6/6 Tests Passed
+Average Successful Latency: 11671.70ms
+============================================================
+```
 
 ---
 
-## 📄 License
-This project is open-source and licensed under the [MIT License](LICENSE).
+## 🚀 Deployed Production Services (GCP Live URLs)
+
+Both services are containerized and deployed live on **Google Cloud Run**:
+
+* **Live Interactive Application**: **[https://scenemind-frontend-970469590072.us-central1.run.app](https://scenemind-frontend-970469590072.us-central1.run.app)**
+* **Live API Endpoint Documentation**: **[https://scenemind-backend-970469590072.us-central1.run.app/docs](https://scenemind-backend-970469590072.us-central1.run.app/docs)**
+
+---
+
+## 🛡️ Hackathon Judges Reference Checklist
+* **MongoDB Track Compliance**: Connected to MongoDB Atlas. Leverages Cosine similarity vector matching and metadata index filtering.
+* **Google Cloud SDKs**: Leverages Vertex AI / Google GenAI library, `gemini-2.5-flash` reasoning, `gemini-embedding-2` vectorization, Cloud Build, and Cloud Run.
+* **Production Integrity**: Complete tenacity-retry wrappers shield the app from HTTP 429 quota exhaustion.
+* **Premium UX/UI**: Immersive Dark Academia layout with native Google fonts, custom components, debounced queries, and comprehensive error fallback states.
+* **Open Source Code**: Licensed under the MIT License, clean commits, comprehensive unit/integration test coverage.
