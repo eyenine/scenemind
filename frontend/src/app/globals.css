@@ -1,28 +1,60 @@
 @import "tailwindcss";
 
+/* ============================================================
+   DARK ACADEMIA — DESIGN TOKENS
+   ============================================================ */
 :root {
-  --background: #050508;
-  --foreground: #f3f4f6;
-  --gold-primary: #dfb15b;
-  --gold-secondary: #c99b45;
-  --gold-glow: rgba(223, 177, 91, 0.12);
-  --gold-glow-strong: rgba(223, 177, 91, 0.35);
-  --card-bg: #0d0d14;
-  --card-border: rgba(223, 177, 91, 0.08);
-  --glass-bg: rgba(13, 13, 20, 0.75);
-  --glass-border: rgba(223, 177, 91, 0.15);
-  --sidebar-width: 240px;
+  /* Parchment surfaces */
+  --parchment:         #f5efe0;
+  --parchment-dark:    #e8dcc8;
+  --parchment-deep:    #d4c4a0;
+
+  /* Sepia accents */
+  --sepia:             #8b6914;
+  --sepia-light:       #b8942c;
+  --sepia-glow:        rgba(139, 105, 20, 0.14);
+  --sepia-glow-strong: rgba(139, 105, 20, 0.32);
+
+  /* Espresso text scale */
+  --espresso:          #1a0f00;
+  --espresso-mid:      #3d2b1f;
+  --espresso-muted:    #6b4c35;
+
+  /* Ink-black for headers */
+  --ink:               #0d0805;
+
+  /* Card surfaces */
+  --card-bg:           #ede3ce;
+  --card-border:       rgba(139, 105, 20, 0.18);
+
+  /* Glassmorphism */
+  --glass-bg:          rgba(245, 239, 224, 0.88);
+  --glass-border:      rgba(139, 105, 20, 0.22);
+
+  /* Warm shadow */
+  --shadow-warm:       rgba(26, 15, 0, 0.12);
+
+  /* Legacy aliases for components that use them */
+  --background:        var(--parchment);
+  --foreground:        var(--espresso);
+  --gold-primary:      var(--sepia);
+  --gold-secondary:    var(--sepia-light);
+  --gold-glow:         var(--sepia-glow);
+  --gold-glow-strong:  var(--sepia-glow-strong);
 }
 
 @theme {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-gold-primary: var(--gold-primary);
-  --color-gold-secondary: var(--gold-secondary);
-  --color-card-bg: var(--card-bg);
-  --color-card-border: var(--card-border);
+  --color-background:    var(--parchment);
+  --color-foreground:    var(--espresso);
+  --color-gold-primary:  var(--sepia);
+  --color-gold-secondary:var(--sepia-light);
+  --color-card-bg:       var(--card-bg);
+  --color-card-border:   var(--card-border);
 }
 
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -30,109 +62,493 @@
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  background-color: var(--parchment);
+  color: var(--espresso);
+  font-family: var(--font-inter), 'Segoe UI', system-ui, sans-serif;
   overflow-x: hidden;
+  position: relative;
 }
 
-/* Custom glowing effects */
-.glow-gold {
-  box-shadow: 0 0 20px var(--gold-glow);
+/* Subtle parchment noise texture overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
 }
 
-.glow-gold-strong:focus {
-  box-shadow: 0 0 25px var(--gold-glow-strong);
-  border-color: var(--gold-primary);
+/* Warm vignette — darker edges, brighter center */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 100% 100% at 50% 50%,
+    transparent 55%,
+    rgba(26, 15, 0, 0.07) 100%
+  );
+  pointer-events: none;
+  z-index: 0;
 }
 
-.text-glow-gold {
-  text-shadow: 0 0 8px rgba(223, 177, 91, 0.4);
+/* Ensure content sits above body overlays */
+body > * {
+  position: relative;
+  z-index: 1;
 }
 
-/* Glassmorphism utility */
-.glassmorphism {
+/* ============================================================
+   TYPOGRAPHY
+   ============================================================ */
+.font-serif-display {
+  font-family: var(--font-playfair), Georgia, 'Times New Roman', serif;
+}
+
+/* ============================================================
+   HEADER / NAV
+   ============================================================ */
+.site-header {
   background: var(--glass-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--parchment-deep);
+  box-shadow: 0 1px 10px var(--shadow-warm);
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+.nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--espresso-mid);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  transition: color 0.2s ease, background 0.2s ease;
+  white-space: nowrap;
 }
 
-::-webkit-scrollbar-track {
-  background: #050508;
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 14px;
+  right: 14px;
+  height: 1.5px;
+  background: var(--sepia);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.22s ease;
 }
 
-::-webkit-scrollbar-thumb {
-  background: #1b1b26;
+.nav-link:hover {
+  color: var(--espresso);
+  background: rgba(139, 105, 20, 0.06);
+}
+
+.nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+.nav-link.active {
+  color: var(--sepia);
+  background: rgba(139, 105, 20, 0.1);
+  border: 1px solid rgba(139, 105, 20, 0.2);
+}
+
+.nav-link.active::after {
+  display: none;
+}
+
+/* ============================================================
+   SEARCH BAR
+   ============================================================ */
+.search-input {
+  width: 100%;
+  height: 72px;
+  padding: 0 148px 0 64px;
+  background: var(--card-bg);
+  border: 1.5px solid var(--parchment-deep);
+  border-radius: 9999px;
+  box-shadow:
+    inset 0 2px 6px rgba(26, 15, 0, 0.07),
+    0 2px 14px rgba(26, 15, 0, 0.05);
+  color: var(--espresso);
+  font-family: var(--font-inter), sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-input::placeholder {
+  color: var(--espresso-muted);
+  font-style: italic;
+}
+
+.search-input:focus {
+  border-color: var(--sepia);
+  box-shadow:
+    inset 0 2px 6px rgba(26, 15, 0, 0.07),
+    0 0 0 3px rgba(139, 105, 20, 0.1),
+    0 4px 18px rgba(139, 105, 20, 0.12);
+}
+
+.discovery-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 52px;
+  padding: 0 28px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #7a5a10 0%, #a07820 50%, #c49830 100%);
+  color: var(--parchment);
+  font-family: var(--font-playfair), serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.03em;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  box-shadow: 0 2px 10px rgba(122, 90, 16, 0.35);
+}
+
+.discovery-btn:hover:not(:disabled) {
+  transform: translateY(-50%) scale(1.04);
+  filter: brightness(1.1);
+  box-shadow: 0 4px 18px rgba(122, 90, 16, 0.45);
+}
+
+.discovery-btn:active:not(:disabled) {
+  transform: translateY(-50%) scale(0.97);
+}
+
+.discovery-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   SUGGESTION CHIPS (Cinema Search)
+   ============================================================ */
+.suggestion-chip {
+  background: rgba(212, 196, 160, 0.45);
+  border: 1px solid var(--parchment-deep);
+  border-radius: 9999px;
+  padding: 6px 16px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--espresso-mid);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease,
+              color 0.15s ease, transform 0.12s ease;
+  white-space: nowrap;
+}
+
+.suggestion-chip:hover {
+  background: rgba(139, 105, 20, 0.1);
+  border-color: var(--sepia);
+  color: var(--espresso);
+  transform: translateY(-1px);
+}
+
+/* ============================================================
+   HERO RADIAL GLOW (behind search bar)
+   ============================================================ */
+.hero-glow {
+  position: absolute;
+  inset: -100px;
+  background: radial-gradient(
+    ellipse 70% 50% at 50% 30%,
+    rgba(212, 196, 160, 0.6) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================================
+   ACADEMIA CARD (result cards)
+   ============================================================ */
+.academia-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  box-shadow:
+    0 2px 4px rgba(26, 15, 0, 0.05),
+    0 6px 20px rgba(26, 15, 0, 0.07);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  overflow: hidden;
+}
+
+.academia-card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 4px 8px rgba(26, 15, 0, 0.08),
+    0 14px 34px rgba(26, 15, 0, 0.11);
+}
+
+/* ============================================================
+   MOOD COMPASS (Comics & Manga tab)
+   ============================================================ */
+.mood-compass-section {
+  margin-bottom: 18px;
+}
+
+.mood-section-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--espresso-muted);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mood-chip {
+  background: rgba(212, 196, 160, 0.38);
+  border: 1px solid var(--parchment-deep);
+  border-radius: 9999px;
+  padding: 5px 14px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--espresso-mid);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease,
+              color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.mood-chip:hover {
+  background: rgba(139, 105, 20, 0.1);
+  border-color: var(--sepia-light);
+  color: var(--espresso);
+  transform: translateY(-1px);
+}
+
+.mood-chip.selected {
+  background: rgba(139, 105, 20, 0.14);
+  border-color: var(--sepia);
+  color: var(--sepia);
+  font-weight: 600;
+  box-shadow: 0 0 0 2px rgba(139, 105, 20, 0.14);
+}
+
+/* ============================================================
+   COMIC RESULT CARDS
+   ============================================================ */
+.comic-result-card {
+  display: flex;
+  flex-direction: row;
+  min-height: 180px;
+}
+
+.comic-cover {
+  position: relative;
+  width: 120px;
+  flex-shrink: 0;
+  background: var(--parchment-dark);
+  overflow: hidden;
+}
+
+.comic-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.comic-cover-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(160deg, var(--parchment-dark) 0%, var(--parchment-deep) 100%);
+  padding: 16px;
+  text-align: center;
+}
+
+.comic-genre-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: var(--sepia);
+  color: var(--parchment);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 3px 9px;
   border-radius: 4px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--gold-primary);
+.comic-info {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+  min-width: 0;
 }
 
-/* Subtle Shimmer Animation */
+.mood-match-reason {
+  font-size: 0.78rem;
+  font-style: italic;
+  color: var(--espresso-mid);
+  line-height: 1.55;
+  border-left: 2px solid var(--sepia-light);
+  padding-left: 10px;
+  margin: 8px 0;
+}
+
+.emotion-tag {
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  background: rgba(139, 105, 20, 0.09);
+  border: 1px solid rgba(139, 105, 20, 0.18);
+  color: var(--espresso-mid);
+}
+
+/* ============================================================
+   FORM INPUT FIELDS (Character Compare, Taste Profiler)
+   ============================================================ */
+.academia-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  background: var(--parchment);
+  border: 1.5px solid var(--parchment-deep);
+  border-radius: 12px;
+  color: var(--espresso);
+  font-family: var(--font-inter), sans-serif;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.academia-input::placeholder {
+  color: var(--espresso-muted);
+  font-style: italic;
+}
+
+.academia-input:focus {
+  border-color: var(--sepia);
+  box-shadow: 0 0 0 3px rgba(139, 105, 20, 0.1);
+}
+
+.academia-btn-primary {
+  width: 100%;
+  height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #7a5a10 0%, #a07820 50%, #c49830 100%);
+  color: var(--parchment);
+  font-family: var(--font-playfair), serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: filter 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+  box-shadow: 0 2px 10px rgba(122, 90, 16, 0.3);
+}
+
+.academia-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 4px 16px rgba(122, 90, 16, 0.4);
+  transform: translateY(-1px);
+}
+
+.academia-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ============================================================
+   SEMANTIC MATCH REASON BLOCK (Cinema Results)
+   ============================================================ */
+.reason-block {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(212, 196, 160, 0.35);
+  border: 1px solid rgba(139, 105, 20, 0.12);
+  font-size: 0.78rem;
+  font-style: italic;
+  color: var(--espresso-mid);
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+.reason-block-label {
+  display: block;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 0.65rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--espresso-muted);
+  margin-bottom: 6px;
+}
+
+/* ============================================================
+   LOADING / SHIMMER
+   ============================================================ */
 @keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
 }
 
 .shimmer-loader {
-  background: linear-gradient(90deg, #0d0d14 25%, #181822 50%, #0d0d14 75%);
+  background: linear-gradient(
+    90deg,
+    var(--parchment-dark) 25%,
+    var(--parchment-deep) 50%,
+    var(--parchment-dark) 75%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.6s infinite;
 }
 
-/* Comic / Vintage Paper effect for Tintin Mode */
-.comic-panel {
-  border: 3px solid #1c1917;
-  box-shadow: 5px 5px 0px #1c1917;
-  transition: all 0.2s ease-in-out;
-}
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--parchment-dark); }
+::-webkit-scrollbar-thumb { background: var(--parchment-deep); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--sepia); }
 
-.comic-panel:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 7px 7px 0px #1c1917;
-}
+/* ============================================================
+   SEPIA GLOW UTILITIES
+   ============================================================ */
+.glow-sepia { box-shadow: 0 0 20px var(--sepia-glow); }
+.glow-sepia-strong:focus { box-shadow: 0 0 25px var(--sepia-glow-strong); border-color: var(--sepia); }
+.text-glow-sepia { text-shadow: 0 0 8px rgba(139, 105, 20, 0.35); }
 
-.comic-balloon {
-  position: relative;
-  background: #fef08a;
-  border: 2px solid #1c1917;
-  border-radius: 12px;
-  color: #1c1917;
-}
-
-.comic-balloon::after {
-  content: '';
-  position: absolute;
-  bottom: -10px;
-  left: 30px;
-  border-width: 10px 10px 0;
-  border-style: solid;
-  border-color: #fef08a transparent;
-  display: block;
-  width: 0;
-}
-
-.comic-balloon::before {
-  content: '';
-  position: absolute;
-  bottom: -13px;
-  left: 29px;
-  border-width: 11px 11px 0;
-  border-style: solid;
-  border-color: #1c1917 transparent;
-  display: block;
-  width: 0;
+/* decorative divider */
+.sepia-divider {
+  border: none;
+  border-top: 1px solid var(--parchment-deep);
+  margin: 0;
 }
